@@ -4,7 +4,7 @@ An [Agent Skill](https://agentskills.io) with the complete API of [Rune](https:/
 
 ## Install
 
-Pick the tag that matches the `rev` of `rune` in your `Cargo.toml`: `rune-<first 7 chars of rev>` (`main` follows Rune's `dev`).
+Pick the tag that matches the `rev` of `rune` in your `Cargo.toml`: `rune-<first 7 chars of rev>` (`main` has the latest one generated).
 
 **Claude Code**
 
@@ -32,9 +32,9 @@ scripts/generate.sh <rune rev>   # writes skills/rune/references/
 
 It builds rustdoc JSON in a Rune checkout under `~/.cache/rune-skill` (set `RUNE_SKILL_CACHE` to move it) and turns it into markdown with `scripts/rune-api.py`.
 
-## How it stays current
+## Adding a rev
 
-`.github/workflows/sync.yml` runs daily on macOS: when Rune's `dev` has moved, it regenerates the reference, commits it, and tags `rune-<rev7>`. Run it by hand (Actions › sync) with a `rev` to add an older one.
+Run Actions › sync by hand, with a `rev` or empty for the tip of Rune's `dev`: it regenerates the reference on macOS, commits it, and tags `rune-<rev7>`.
 
 ## Limits
 

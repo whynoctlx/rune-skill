@@ -1,7 +1,6 @@
-# Follows Rune's `dev`: a new commit there regenerates the reference, commits it and tags `rune-<rev7>`.
+# Run by hand (Actions › sync): regenerates the reference for a Rune rev, commits it and tags `rune-<rev7>`.
 name: sync
 on:
-  schedule: [{ cron: "17 4 * * *" }]
   workflow_dispatch:
     inputs:
       rev: { description: "Rune rev (default: tip of dev)", required: false }
