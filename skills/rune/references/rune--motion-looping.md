@@ -10,7 +10,6 @@ pub struct LoopSpec {
     pub delay: f64,
     pub kind: LoopKind,
     pub essential: bool,  // Keeps the loop running under reduced motion (`Self::essential`); `false` from every constructor.
-    pub follow_clock: bool,  // Advances a finite track across dropped app-clock time (stalls, late frames, hidden gaps) via `LoopTrack::advance` so real-time countdowns stay locked to clock deadlines; `false` from every constructor (periodic loops always catch up).
 }
 ```
 
@@ -25,7 +24,6 @@ pub struct LoopSpec {
 - `LoopSpec::dash_phase` `const fn dash_phase(period: f64) -> Self` — Marches a dashed border's phase forward by one dash+gap cycle every `period` seconds, added on top of the element's authored dash phase.
 - `LoopSpec::slide` `const fn slide(period: f64, from: [f32; 2], to: [f32; 2]) -> Self` — Reduced motion holds the sweep's midpoint (unless `Self::essential`); removal cools it back to no offset.
 - `LoopSpec::essential` `const fn essential(self, on: bool) -> Self` — Keeps this loop running, at its own rate, while the window reduces motion. For indicators of ongoing work (a spinner, a loader ring, a "working" shimmer), which read as stalled when they hold still; every other loop keeps the default `false` and holds its calm pose.
-- `LoopSpec::follow_clock` `const fn follow_clock(self, on: bool) -> Self` — Keeps a finite loop aligned with the app clock across stalls, late frames, and hidden gaps via `LoopTrack::advance` instead of clamping its elapsed progress to the per-frame animation cap. Periodic loops always follow the app clock.
 - `LoopSpec::held` `const fn held(&self, reduced_motion: bool) -> bool` — Whether reduced motion holds this loop at its calm pose: `reduced_motion` is on and the loop isn't `Self::essential`. The one test every sampler and scheduler uses.
 - `LoopSpec::easing` `const fn easing(self, easing: Easing) -> Self` — The curve a slide sweeps along each period, ease-in-out by default; `Easing::LINEAR` sweeps at a constant speed (a shimmer). Only slides take a curve; other kinds keep theirs.
 - `LoopSpec::fps` `const fn fps(self, fps: f32) -> Self` — Sample rate in Hz for a rotation, opacity cycle, scale, sequence, shadow, or slide loop, defaulting to `Cycle::DISPLAY_RATE` (`0.0`, every display frame). Positive finite values clamp to `>= 1.0` Hz and wake on their own timer (`LoopTrack::frame_interval`); `Cycle::DISPLAY_RATE`, non-positive, or non-finite values return to display-rate sampling. Other loop kinds keep theirs.

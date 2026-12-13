@@ -29,6 +29,5 @@ Canvas::scaled(|s: &mut App| &mut s.zoom, [784.0, 600.0], |scale| tree(scale >= 
 - `Canvas::min_scale` `fn min_scale(self, scale: f32) -> Self` — The smallest scale, fit included: below it the content no longer fits and pans instead. 0.25 by default.
 - `Canvas::max_scale` `fn max_scale(self, scale: f32) -> Self` — The largest scale. 8 by default.
 - `Canvas::grows` `fn grows(self, on: bool) -> Self` — Whether a fit may draw content smaller than the pane larger than its own size. Off by default, so small content keeps its size.
-- `Canvas::wheel_mode` `fn wheel_mode(self, mode: WheelMode) -> Self` — Sets how a plain mouse wheel behaves on this canvas (default defers to `ZoomPan::wheel_mode`, which defaults to `WheelMode::Pan`).
 - `Canvas::build` `fn build(self, zoom: &ZoomPan, size: [f32; 2]) -> El` — The pane, `size` points (as the app measured it, e.g. with `Cx::layout_size`). It fills its parent's width and grows in a column.
 

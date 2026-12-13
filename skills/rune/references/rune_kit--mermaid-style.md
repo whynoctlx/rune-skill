@@ -28,32 +28,7 @@ Colours and type a diagram draws with.
 - `DiagramStyle::max_items` `fn max_items(self, limit: usize) -> Self` — Maximum parsed items (such as nodes, edges and subgraphs) before rendering falls back to `None` (400 by default, clamped to `1..=1_500`). Diagram directives cannot raise this cap.
 - `DiagramStyle::analytic_fills` `fn analytic_fills(self, enabled: bool) -> Self` — Enables opt-in analytic curve fills for eligible closed monochrome node shapes (default: `false`, using sampled triangulated fills). Shapes exceeding `Self::path_budget` or using unsupported constructs fall back automatically to triangulation before draw.
 - `DiagramStyle::path_budget` `fn path_budget(self, budget: PathBudget) -> Self` — Sets the complexity, projected-area and outline-store budget used when `Self::analytic_fills` is enabled.
-- `DiagramStyle::flowchart_geometry` `fn flowchart_geometry(self, geometry: FlowchartGeometry) -> Self` — Sets plain-rectangle sizing, corner radius, and node/rank spacing overrides for Mermaid flowcharts (`FlowchartGeometry::default` by default). Other node shapes and diagram types are unchanged.
 - `DiagramStyle::neutral` `fn neutral(dark: bool) -> Self` — Neutral light or dark colours derived from Rune's core tokens.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Hash`, `PartialEq`, `TrivialClone`
-
-### struct FlowchartGeometry
-`rune_kit::mermaid::FlowchartGeometry`
-```rust
-pub struct FlowchartGeometry {
-    /* private fields */
-}
-```
-Optional layout and plain-rectangle geometry overrides for Mermaid flowcharts
-(`graph` / `flowchart`).
-
-Values are applied in points before layout and fitting so rectangle sizes, corner radius, and
-node/rank spacing match an app's design system without scaling text. Non-finite (`NaN`,
-`±∞`) and negative values sanitize to `0.0`, and positive values clamp to finite ceilings.
-Other node shapes and diagram types are unaffected.
-
-**FlowchartGeometry methods**
-- `FlowchartGeometry::rect_min_size` `fn rect_min_size(self, size: [f32; 2]) -> Self` — Minimum `[width, height]` in points for plain flowchart rectangles (`[60.0, 36.0]` by default). Boxes still grow to fit longer labels plus `Self::rect_padding`.
-- `FlowchartGeometry::rect_padding` `fn rect_padding(self, padding: [f32; 2]) -> Self` — Per-side `[horizontal, vertical]` padding in points around a plain flowchart rectangle's label (`[14.0, 8.0]` by default, adding `28.0` pt total width and `16.0` pt total height).
-- `FlowchartGeometry::rect_radius` `fn rect_radius(self, radius: f32) -> Self` — Corner radius in points for plain flowchart rectangles (`3.0` by default). Clamped per box at draw time to `0.0..=min(width, height) / 2.0`.
-- `FlowchartGeometry::node_spacing` `fn node_spacing(self, spacing: f32) -> Self` — Minimum gap in points between neighbouring nodes in the same rank (`36.0` by default).
-- `FlowchartGeometry::rank_spacing` `fn rank_spacing(self, spacing: f32) -> Self` — Minimum gap in points between adjacent ranks (`44.0` by default).
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 

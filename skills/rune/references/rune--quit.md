@@ -47,8 +47,7 @@ Phase of `App::on_quit_cleanup` observed on a headless
 `rune::QuitReason`
 ```rust
 pub enum QuitReason {
-    User,  // Interactive user quit or app-initiated exit: ⌘Q, Dock Quit, the Quit menu item, closing the last main window, `Tx::quit`, `Tx::request_quit`, `AppHandle::quit`, `AppHandle::request_quit`, `Tx::relaunch`, `Tx::request_relaunch`, `AppHandle::relaunch`, or `AppHandle::request_relaunch`.
-    Update,  // An in-app software update is preparing to install and restart the application (for example via `AppHandle::request_quit_then` or `Tx::request_quit_with_reason`).
+    User,  // Interactive user quit or app-initiated exit: ⌘Q, Dock Quit, the Quit menu item, closing the last main window, `Tx::quit`, `AppHandle::quit`, `Tx::relaunch`, or `AppHandle::relaunch`.
     SessionEnd,  // The operating system is ending the login session, restarting, or shutting down (macOS logout, restart, or shutdown Apple Event; Windows `WM_QUERYENDSESSION` / `WM_ENDSESSION`).
     Unknown,  // The quit source could not be determined (for example an external termination event carrying an unrecognized quit reason, or a platform exit that supplies no reason).
 }
@@ -62,7 +61,6 @@ received directly by `App::on_quit_request_with_reason`.
 
 **QuitReason methods**
 - `QuitReason::is_session_end` `const fn is_session_end(self) -> bool` — Returns `true` when the operating system is ending the session, restarting, or shutting down.
-- `QuitReason::is_update` `const fn is_update(self) -> bool` — Returns `true` when the quit was initiated to install and apply an application update.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
@@ -136,8 +134,8 @@ Returns `Some(reason)` during `App::on_quit_request` /
 `App::on_quit_request_with_reason` (while
 `quitting` is still `false`), and throughout `App::on_quit` and
 `App::on_close` once a quit starts. Resets to `None` if a quit
-request is deferred, while waiting for an update handoff to call `quit()`, or if Windows
-cancels a session shutdown (`WM_ENDSESSION` with `wParam == 0`).
+request is deferred or if Windows cancels a session shutdown (`WM_ENDSESSION` with
+`wParam == 0`).
 
 ### fn quitting
 `rune::quitting`

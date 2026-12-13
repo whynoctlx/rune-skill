@@ -25,26 +25,15 @@ assert_ne!(effects, PrewarmEffects::NONE);
 assert_eq!(PrewarmEffects::from(true), PrewarmEffects::ALL);
 ```
 
-Both primary effects (`Self::ISOLATION`, `Self::PLUS_LIGHTER`, `Self::LAYER_BLUR`,
-`Self::BACKDROP_BLUR`, and their union `Self::ALL`) and secondary layer passes
-(`Self::AFFINE`, `Self::MASK`, `Self::SCROLL_FADE_BLUR`, union `Self::SECONDARY`)
-ship precompiled DX12 bytecode on Windows so warming keeps `d3dcompiler_47.dll` unloaded.
-Secondary layer passes remain opt-in bits so apps that never draw affine, masked, or
-scroll-fade-blurred layers pay zero extra background pipeline creation work at launch.
-
 `true` converts to `PrewarmEffects::ALL` and `false` to `PrewarmEffects::NONE`.
 
 **PrewarmEffects methods**
 - `PrewarmEffects::NONE` `const NONE: Self` — Nothing: each effect compiles on the frame that first draws it.
-- `PrewarmEffects::ISOLATION` `const ISOLATION: Self` — Isolated layers (group opacity and offscreen layer targets).
+- `PrewarmEffects::ISOLATION` `const ISOLATION: Self` — Isolated layers (group opacity, masks and other offscreen layer targets).
 - `PrewarmEffects::PLUS_LIGHTER` `const PLUS_LIGHTER: Self` — `Blend::PlusLighter` layers (`El::plus_lighter`).
 - `PrewarmEffects::LAYER_BLUR` `const LAYER_BLUR: Self` — Gaussian layer blur (`El::blur`).
 - `PrewarmEffects::BACKDROP_BLUR` `const BACKDROP_BLUR: Self` — Backdrop blur (`El::backdrop_blur`).
-- `PrewarmEffects::AFFINE` `const AFFINE: Self` — Opt-in affine/perspective layer transform composite pipelines (precompiled DXBC on Windows).
-- `PrewarmEffects::MASK` `const MASK: Self` — Opt-in linear-alpha layer mask composite pipelines (precompiled DXBC on Windows).
-- `PrewarmEffects::SCROLL_FADE_BLUR` `const SCROLL_FADE_BLUR: Self` — Opt-in `ScrollFade::blur` two-pass pipelines (precompiled DXBC on Windows).
-- `PrewarmEffects::ALL` `const ALL: Self` — All four primary FXC-free effects (`ISOLATION | PLUS_LIGHTER | LAYER_BLUR | BACKDROP_BLUR`).
-- `PrewarmEffects::SECONDARY` `const SECONDARY: Self` — All three opt-in secondary layer effects (`AFFINE | MASK | SCROLL_FADE_BLUR`).
+- `PrewarmEffects::ALL` `const ALL: Self` — Every effect above.
 - `PrewarmEffects::with` `const fn with(self, other: Self) -> Self` — This set and `other`.
 - `PrewarmEffects::without` `const fn without(self, other: Self) -> Self` — This set less `other`.
 - `PrewarmEffects::contains` `const fn contains(self, other: Self) -> bool` — Whether every effect of `other` is in this set.

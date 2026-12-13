@@ -76,8 +76,8 @@ pub struct GraphNode {
     pub title: String,
     pub subtitle: Option<String>,
     pub position: [f32; 2],  // Position in world points, or relative to `Self::parent` when nested.
-    pub size: [f32; 2],  // Dimensions `[width, height]` in world points. For auto-sized groups registered on `NodeGraphState`, this tracks the derived bounds when non-empty.
-    pub parent: Option<GraphNodeId>,  // Optional parent node identifier. When set, `Self::position` is interpreted relative to the parent's world position.
+    pub size: [f32; 2],  // Dimensions `[width, height]` in world points.
+    pub parent: Option<GraphNodeId>,  // Optional parent node identifier for future/app-managed nested groups. When set, `Self::position` is interpreted relative to the parent's world position.
     pub ports: Vec<PortSpec>,
     pub draggable: bool,
     pub selectable: bool,
@@ -88,7 +88,6 @@ One positioned node in a `NodeGraphState`.
 
 **GraphNode methods**
 - `GraphNode::new` `fn new(id: impl Into<GraphNodeId>, title: impl Into<String>, position: [f32; 2]) -> Self` — Creates a new node at `position` with `DEFAULT_NODE_SIZE`.
-- `GraphNode::group` `fn group(id: impl Into<GraphNodeId>, title: impl Into<String>, position: [f32; 2]) -> Self` — Creates a node pre-sized to `DEFAULT_GROUP_SIZE` for registering with `NodeGraphState::add_group`.
 - `GraphNode::subtitle` `fn subtitle(self, subtitle: impl Into<String>) -> Self` — Sets an optional secondary line shown under the default node card's title.
 - `GraphNode::size` `fn size(self, width: f32, height: f32) -> Self` — Sets the node's `[width, height]` in world points (clamped to positive finite values).
 - `GraphNode::parent` `fn parent(self, parent: impl Into<GraphNodeId>) -> Self` — Attaches this node under `parent` so its `Self::position` is parent-relative.
@@ -127,40 +126,6 @@ Stable identifier for a port within its owning `GraphNode`.
 
 **Implements:** `AsRef<str>`, `Clone`, `Debug`, `Display`, `Eq`, `From<&str>`, `From<String>`, `Hash`, `Ord`, `PartialEq`, `PartialOrd`
 
-### struct GroupLayout
-`rune_kit::GroupLayout`
-```rust
-pub struct GroupLayout {
-    pub padding: GroupPadding,  // Inset padding added around member bounds when fitting the group.
-    pub fallback_size: [f32; 2],  // Fallback `[width, height]` in world points used when the group has no non-dragged members.
-}
-```
-Auto-sized group configuration stored per group node ID on `NodeGraphState`.
-
-**GroupLayout methods**
-- `GroupLayout::new` `fn new(padding: GroupPadding, fallback_size: [f32; 2]) -> Self` — Creates a group layout with explicit `padding` and `fallback_size`.
-- `GroupLayout::with_padding` `fn with_padding(padding: GroupPadding) -> Self` — Creates a group layout with explicit `padding` and `DEFAULT_GROUP_SIZE` fallback size.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `TrivialClone`
-
-### struct GroupPadding
-`rune_kit::GroupPadding`
-```rust
-pub struct GroupPadding {
-    pub top: f32,
-    pub right: f32,
-    pub bottom: f32,
-    pub left: f32,
-}
-```
-Inset padding added around member bounds when auto-sizing a group `GraphNode`.
-
-**GroupPadding methods**
-- `GroupPadding::uniform` `fn uniform(pad: f32) -> Self` — Creates uniform padding on all four sides (clamped to non-negative finite world points).
-- `GroupPadding::new` `fn new(top: f32, right: f32, bottom: f32, left: f32) -> Self` — Creates explicit `(top, right, bottom, left)` padding in world points.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `TrivialClone`
-
 ### struct NodeGraph
 `rune_kit::NodeGraph`
 ```rust
@@ -195,12 +160,9 @@ NodeGraph::new(|s: &mut App| &mut s.graph)
 - `NodeGraph::read_only` `fn read_only(self, read_only: bool) -> Self` — Disables node dragging, connection creation, and deletion while keeping pan, zoom, and selection active.
 - `NodeGraph::show_edge_labels` `fn show_edge_labels(self, show: bool) -> Self` — Controls whether midpoint edge label pills are displayed (default `true`).
 - `NodeGraph::nudge_step` `fn nudge_step(self, step: f32) -> Self` — Sets arrow-key nudge step in world points when grid snapping is disabled (default `16.0`).
-- `NodeGraph::wheel_mode` `fn wheel_mode(self, mode: WheelMode) -> Self` — Sets how a plain mouse wheel behaves on this graph (default defers to `NodeGraphState::wheel_mode`, which defaults to `WheelMode::Pan`).
 - `NodeGraph::node_view` `fn node_view(self, render: impl Fn(&GraphNode, NodeRenderCtx, &Kit) -> El + 'static) -> Self` — Supplies a custom Rune element renderer for each visible node body. Interactive controls inside the returned element receive their own presses and drags; port handles are still anchored and wired automatically around the node.
 - `NodeGraph::connection_validator` `fn connection_validator(self, f: impl Fn(&S, &ConnectionRequest) -> bool + 'static) -> Self` — Supplies an additional application-level connection validation predicate evaluated after built-in port direction, data type, duplicate, capacity, and cycle checks pass.
-- `NodeGraph::reparent_validator` `fn reparent_validator(self, f: impl Fn(&S, &GraphNodeId, Option<&GraphNodeId>) -> bool + 'static) -> Self` — Supplies a predicate deciding whether `node` may be reparented into `candidate_parent` (`Some(group_id)` or `None` for root). Drives both the live drop-target highlight during drag and eager reparenting + `NodeGraphChange::Reparent` on drop.
-- `NodeGraph::on_change` `fn on_change(self, f: impl Fn(&mut S, NodeGraphChange, &mut Tx) + 'static) -> Self` — Registers a typed change-event callback for drags (`Begin`/`Update`/`Commit`/`Cancel`), reparenting, connections, deletions, and selection changes.
-- `NodeGraph::on_edge_label_press` `fn on_edge_label_press(self, f: impl Fn(&mut S, GraphEdgeId, &mut Tx) + 'static) -> Self` — Registers a press handler on midpoint edge label pills, making each label pill a focusable `role("button")` control activatable by click or `Enter`/`Space`. When unset, edge labels remain display-only and `a11y_hidden`.
+- `NodeGraph::on_change` `fn on_change(self, f: impl Fn(&mut S, NodeGraphChange, &mut Tx) + 'static) -> Self` — Registers a typed change-event callback for drags (`Begin`/`Update`/`Commit`/`Cancel`), connections, deletions, and selection changes.
 - `NodeGraph::build` `fn build(self, state: &NodeGraphState, viewport: [f32; 2], k: &Kit) -> El` — Builds the interactive node graph pane at `viewport` dimensions (`[width, height]` in points, e.g. from `Cx::layout_size`).
 
 ### struct NodeGraphState
@@ -218,18 +180,6 @@ panning, dragging, wire previewing, and marquee selection update smoothly with m
 rebuilds.
 
 **NodeGraphState methods**
-- `NodeGraphState::add_group` `fn add_group(&mut self, node: GraphNode)` — Inserts `node` and registers it as an auto-sized group with default `GroupPadding` and `node.size` as its empty fallback size.
-- `NodeGraphState::add_group_with_padding` `fn add_group_with_padding(&mut self, node: GraphNode, padding: GroupPadding)` — Inserts `node` and registers it as an auto-sized group with explicit `padding` and `node.size` as its empty fallback size.
-- `NodeGraphState::set_group_padding` `fn set_group_padding(&mut self, id: &GraphNodeId, padding: Option<GroupPadding>)` — Enables (`Some`) or disables (`None`) auto-sizing on node `id` with `padding`. When enabling on an existing node without a prior layout, its current `size` becomes the empty fallback size.
-- `NodeGraphState::set_group_layout` `fn set_group_layout(&mut self, id: &GraphNodeId, layout: Option<GroupLayout>)` — Sets or clears the full `GroupLayout` (padding + fallback size) for node `id`.
-- `NodeGraphState::group_layout` `fn group_layout(&self, id: &GraphNodeId) -> Option<GroupLayout>` — Returns the `GroupLayout` for `id`, if registered as an auto-sized group.
-- `NodeGraphState::group_padding` `fn group_padding(&self, id: &GraphNodeId) -> Option<GroupPadding>` — Returns the `GroupPadding` for `id`, if registered as an auto-sized group.
-- `NodeGraphState::is_group` `fn is_group(&self, id: &GraphNodeId) -> bool` — Returns `true` when `id` is registered as an auto-sized group container.
-- `NodeGraphState::is_drop_target` `fn is_drop_target(&self, id: &GraphNodeId) -> bool` — Returns `true` when `id` is the live validated drop-target group during an active drag.
-- `NodeGraphState::refit_groups` `fn refit_groups(&mut self)` — Recomputes all acyclic auto-sized group bounds bottom-up from their members while preserving every member's world position.
-- `NodeGraphState::hit_test_group` `fn hit_test_group(&self, world_point: [f32; 2], excluded_roots: &[GraphNodeId]) -> Option<GraphNodeId>` — Returns the innermost eligible auto-sized group under `world_point` that is neither in `excluded_roots` nor inside one.
-- `NodeGraphState::reparent_nodes` `fn reparent_nodes(&mut self, ids: &[GraphNodeId], parent: Option<GraphNodeId>) -> Vec<GraphNodeId>` — Reparents every eligible node in `ids` into `parent` (`None` = root) while preserving world coordinates and refitting affected auto-sized groups. Returns IDs whose parent changed.
-- `NodeGraphState::reparent_node` `fn reparent_node(&mut self, id: &GraphNodeId, parent: Option<GraphNodeId>) -> bool` — Reparents one node into `parent` (`None` = root) while preserving its world position. Returns `true` when the node's parent changed.
 - `NodeGraphState::select_node` `fn select_node(&mut self, id: &GraphNodeId, additive: bool) -> bool` — Selects `id`. Replaces selection when `additive` is `false`, or toggles when `true`.
 - `NodeGraphState::select_edge` `fn select_edge(&mut self, id: &GraphEdgeId, additive: bool) -> bool` — Selects edge `id` (replacing or toggling when `additive` is `true`).
 - `NodeGraphState::select_in_rect` `fn select_in_rect(&mut self, world_rect: [f32; 4], additive: bool) -> bool` — Selects every selectable node intersecting `world_rect` (`[x, y, w, h]`).
@@ -239,24 +189,12 @@ rebuilds.
 - `NodeGraphState::apply_change` `fn apply_change(&mut self, change: &NodeGraphChange)` — Replays a typed `NodeGraphChange` against this state (useful for undo/redo pipelines).
 - `NodeGraphState::hit_test_edge` `fn hit_test_edge(&self, world_point: [f32; 2]) -> Option<GraphEdgeId>` — Returns the closest selectable edge within `self.edge_hit_tolerance` world points of `world_point`, preferring edges drawn later on ties.
 - `NodeGraphState::nearest_port_target` `fn nearest_port_target(&self, from: &PortEndpoint, world_point: [f32; 2], extra_validator: impl Fn(&ConnectionRequest) -> bool) -> Option<(PortEndpoint, bool)>` — Finds the nearest port within `self.port_snap_radius` world points of `world_point`, returning `(endpoint, is_valid)`.
-- `NodeGraphState::finish_node_drag_at` `fn finish_node_drag_at(&mut self, drop_world: Option<[f32; 2]>, reparent_validator: impl Fn(&GraphNodeId, Option<&GraphNodeId>) -> bool, tx: &mut Tx) -> Vec<NodeGraphChange>` — Completes an active node drag at optional `drop_world`, hit-testing the innermost eligible group, filtering candidates through `reparent_validator`, eagerly reparenting accepted nodes, refitting affected groups, and emitting `MoveNodes::Commit` + `Reparent`.
 - `NodeGraphState::cancel_interaction` `fn cancel_interaction(&mut self, tx: &mut Tx) -> Vec<NodeGraphChange>` — Cancels any active interaction (pan, drag, wire draft, keyboard connect, marquee).
 - `NodeGraphState::sync_live_shapes` `fn sync_live_shapes(&self)` — Rebuilds the cached live vector layers (`grid`, `edges`, `overlay`) from the current state.
 - `NodeGraphState::new` `fn new() -> Self` — Creates an empty node graph with an unbounded camera at `1.0` scale and DAG cycle checks enabled (`allow_cycles = false`).
 - `NodeGraphState::set_snap_grid` `fn set_snap_grid(&mut self, spacing: Option<f32>)` — Enables or disables snapping moved nodes to a square world-space grid (`None` = free).
-- `NodeGraphState::with_snap_grid` `fn with_snap_grid(self, spacing: f32) -> Self` — Builder-style uniform grid snap configuration.
-- `NodeGraphState::snap_grid` `fn snap_grid(&self) -> Option<f32>` — Current uniform grid snapping spacing in world points, if X and Y spacing match. Use `Self::snap_grid_xy` when independent X/Y spacing is configured.
-- `NodeGraphState::set_snap_grid_xy` `fn set_snap_grid_xy(&mut self, spacing: Option<[f32; 2]>)` — Enables or disables independent `[x, y]` world-space snap spacing (`None` = free). Non-positive or non-finite components leave that axis unsnapped; if neither axis is positive, snapping is disabled.
-- `NodeGraphState::with_snap_grid_xy` `fn with_snap_grid_xy(self, spacing: [f32; 2]) -> Self` — Builder-style independent `[x, y]` grid snap configuration.
-- `NodeGraphState::snap_grid_xy` `fn snap_grid_xy(&self) -> Option<[f32; 2]>` — Current `[x, y]` grid snapping spacing in world points, if enabled.
-- `NodeGraphState::wheel_mode` `fn wheel_mode(&self) -> WheelMode` — Current plain mouse-wheel behaviour on the camera (default `WheelMode::Pan`).
-- `NodeGraphState::set_wheel_mode` `fn set_wheel_mode(&mut self, mode: WheelMode)` — Sets how a plain mouse wheel behaves on the graph camera.
-- `NodeGraphState::with_wheel_mode` `fn with_wheel_mode(self, mode: WheelMode) -> Self` — Builder-style plain mouse-wheel mode configuration.
-- `NodeGraphState::set_edge_router` `fn set_edge_router(&mut self, router: impl Fn([f32; 2], PortSide, [f32; 2], PortSide, &GraphEdge) -> Option<Path> + 'static)` — Installs a custom world-space edge router used as the single source of truth for drawing, `Self::hit_test_edge`, viewport culling, and label midpoints. Returning `None` falls back to `edge.style` (default Bézier).
-- `NodeGraphState::with_edge_router` `fn with_edge_router(self, router: impl Fn([f32; 2], PortSide, [f32; 2], PortSide, &GraphEdge) -> Option<Path> + 'static) -> Self` — Builder-style custom edge router configuration.
-- `NodeGraphState::clear_edge_router` `fn clear_edge_router(&mut self)` — Removes any installed custom edge router, reverting all edges to their `EdgeStyle`.
-- `NodeGraphState::resolve_edge_path` `fn resolve_edge_path(&self, edge: &GraphEdge) -> Option<Path>` — Resolves the world-space `Path` for `edge`, consulting any custom edge router first and falling back to `edge_path` for `edge.style`.
-- `NodeGraphState::resolve_edge_midpoint` `fn resolve_edge_midpoint(&self, edge: &GraphEdge) -> Option<[f32; 2]>` — Computes the world-space visual midpoint for `edge`, consulting any custom edge router.
+- `NodeGraphState::with_snap_grid` `fn with_snap_grid(self, spacing: f32) -> Self` — Builder-style grid snap configuration.
+- `NodeGraphState::snap_grid` `fn snap_grid(&self) -> Option<f32>` — Current grid snapping spacing in world points, if enabled.
 - `NodeGraphState::set_allow_cycles` `fn set_allow_cycles(&mut self, allow: bool)` — Sets whether directed cycles are allowed during connection validation.
 - `NodeGraphState::with_allow_cycles` `fn with_allow_cycles(self, allow: bool) -> Self` — Builder-style cycle policy configuration.
 - `NodeGraphState::set_allow_parallel_edges` `fn set_allow_parallel_edges(&mut self, allow: bool)` — Sets whether duplicate `(from, to)` edges between the same two ports are allowed.
@@ -270,7 +208,6 @@ rebuilds.
 - `NodeGraphState::node_mut` `fn node_mut(&mut self, id: &GraphNodeId) -> Option<&mut GraphNode>` — Looks up a mutable node by ID.
 - `NodeGraphState::edges` `fn edges(&self) -> &[GraphEdge]` — Ordered slice of all edges.
 - `NodeGraphState::edge` `fn edge(&self, id: &GraphEdgeId) -> Option<&GraphEdge>` — Looks up an edge by ID.
-- `NodeGraphState::edge_mut` `fn edge_mut(&mut self, id: &GraphEdgeId) -> Option<&mut GraphEdge>` — Looks up a mutable edge by ID.
 - `NodeGraphState::selected_nodes` `fn selected_nodes(&self) -> &BTreeSet<GraphNodeId>` — Currently selected node identifiers (sorted deterministically).
 - `NodeGraphState::selected_edges` `fn selected_edges(&self) -> &BTreeSet<GraphEdgeId>` — Currently selected edge identifiers (sorted deterministically).
 - `NodeGraphState::is_node_selected` `fn is_node_selected(&self, id: &GraphNodeId) -> bool` — True if `id` is currently selected.
@@ -285,9 +222,8 @@ rebuilds.
 - `NodeGraphState::screen_to_world` `fn screen_to_world(&self, at: [f32; 2]) -> [f32; 2]` — Converts a viewport-space point (relative to pane top-left) into world coordinates.
 - `NodeGraphState::world_to_screen` `fn world_to_screen(&self, at: [f32; 2]) -> [f32; 2]` — Converts a world-space point into viewport coordinates (relative to pane top-left).
 - `NodeGraphState::world_position` `fn world_position(&self, id: &GraphNodeId) -> Option<[f32; 2]>` — Computes a node's committed world-space top-left position (resolving parent chains safely).
-- `NodeGraphState::effective_node_rect` `fn effective_node_rect(&self, id: &GraphNodeId) -> Option<[f32; 4]>` — Computes a node's rendered world-space rectangle `[x, y, width, height]`, accounting for active drags and bottom-up auto-sized group refitting.
-- `NodeGraphState::effective_world_position` `fn effective_world_position(&self, id: &GraphNodeId) -> Option<[f32; 2]>` — Computes a node's rendered world-space top-left position including any active drag offset and live group refit.
-- `NodeGraphState::port_world_position` `fn port_world_position(&self, endpoint: &PortEndpoint) -> Option<[f32; 2]>` — Computes a port's world-space anchor position (accounting for active node drags and live auto-sized group bounds).
+- `NodeGraphState::effective_world_position` `fn effective_world_position(&self, id: &GraphNodeId) -> Option<[f32; 2]>` — Computes a node's rendered world-space top-left position including any active drag offset.
+- `NodeGraphState::port_world_position` `fn port_world_position(&self, endpoint: &PortEndpoint) -> Option<[f32; 2]>` — Computes a port's world-space anchor position (accounting for active node drags).
 - `NodeGraphState::graph_bounds` `fn graph_bounds(&self) -> Option<[f32; 4]>` — World-space bounding box `[x, y, width, height]` containing all nodes, or `None` when empty.
 - `NodeGraphState::selection_bounds` `fn selection_bounds(&self) -> Option<[f32; 4]>` — World-space bounding box containing currently selected nodes, or `None` when none selected.
 - `NodeGraphState::visible_world_rect` `fn visible_world_rect(&self, viewport: [f32; 2], overscan: f32) -> [f32; 4]` — World-space rectangle `[x, y, w, h]` visible in `viewport`, inflated by `overscan` world points on each side.
@@ -442,18 +378,11 @@ Curve routing mode used to paint and hit-test a `GraphEdge`.
 ```rust
 pub enum GridStyle {
     None,  // Plain themed surface without a grid.
-    Dots { spacing: f32 },  // Repeating world-space dots spaced uniformly by `spacing` world points.
-    Lines { spacing: f32 },  // Repeating world-space horizontal and vertical lines spaced uniformly by `spacing` world points.
-    DotsXy { spacing: [f32; 2] },  // Repeating world-space dots spaced independently by `[x, y]` world points.
-    LinesXy { spacing: [f32; 2] },  // Repeating world-space vertical (`spacing[0]`) and horizontal (`spacing[1]`) lines spaced independently in world points.
+    Dots { spacing: f32 },  // Repeating world-space dots spaced by `spacing` world points.
+    Lines { spacing: f32 },  // Repeating world-space horizontal and vertical lines spaced by `spacing` world points.
 }
 ```
 Background grid pattern rendered inside the unbounded canvas viewport.
-
-**GridStyle methods**
-- `GridStyle::dots_xy` `fn dots_xy(spacing: [f32; 2]) -> Self` — Creates a dot grid with independent `[x, y]` spacing in world points.
-- `GridStyle::lines_xy` `fn lines_xy(spacing: [f32; 2]) -> Self` — Creates a line grid with independent `[x, y]` spacing in world points.
-- `GridStyle::spacing_xy` `fn spacing_xy(self) -> Option<[f32; 2]>` — Returns this grid's `[x, y]` spacing in world points, or `None` for `Self::None`.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `TrivialClone`
 
@@ -462,7 +391,6 @@ Background grid pattern rendered inside the unbounded canvas viewport.
 ```rust
 pub enum NodeGraphChange {
     MoveNodes { phase: ChangePhase, moves: Vec<NodeMove> },  // One or more nodes began moving, updated mid-drag, committed, or cancelled back to `from`.
-    Reparent { nodes: Vec<GraphNodeId>, parent: Option<GraphNodeId> },  // One or more nodes were reparented into `parent` (`None` = root canvas).
     Connect { edge: GraphEdge },  // A validated edge was created between an output port and an input port.
     RemoveNodes { ids: Vec<GraphNodeId>, removed_edges: Vec<GraphEdgeId> },  // One or more nodes were deleted along with any incident edges.
     RemoveEdges { ids: Vec<GraphEdgeId> },  // One or more edges were deleted.
@@ -504,7 +432,6 @@ pub enum NodeGraphEvent {
     BgCancel,
     NodeDown { anchor: GraphNodeId, origins: Vec<(GraphNodeId, [f32; 2])> },
     NodeMove { travel_px: [f32; 2], world_delta: [f32; 2] },
-    SetDropTarget(Option<GraphNodeId>),  // Updates the live validated drop-target group highlight during a node drag.
     NodeUp,
     NodeCancel,
     PortDragDown { from: PortEndpoint, world: [f32; 2] },
@@ -541,7 +468,7 @@ High-level keyboard action decoded from a focused node graph pane or node.
 pub enum NodeGraphPhase {
     Idle,
     Panning { before: ZoomPanView, travel: [f32; 2], moved: bool, down_world: [f32; 2], additive: bool },  // Pointer pressed on the empty canvas background without Shift (pans after threshold, fits on double-click, clears/selects edge on plain click).
-    DraggingNodes { anchor: GraphNodeId, origins: Vec<(GraphNodeId, [f32; 2])>, delta: [f32; 2], moved: bool, drop_target: Option<GraphNodeId> },  // Pointer dragging one or more nodes (committed as a single undoable edit on release).
+    DraggingNodes { anchor: GraphNodeId, origins: Vec<(GraphNodeId, [f32; 2])>, delta: [f32; 2], moved: bool },  // Pointer dragging one or more nodes (committed as a single undoable edit on release).
     Connecting { from: PortEndpoint, cursor_world: [f32; 2], target: Option<PortEndpoint>, valid: bool },  // Pointer dragging a draft connection wire starting from `from`.
     KeyboardConnecting { from: PortEndpoint },  // Keyboard-initiated connection awaiting activation of a destination port (or `Escape`).
     Marquee { start_world: [f32; 2], current_world: [f32; 2], additive: bool },  // `Shift` + drag marquee box selection on the canvas background.
@@ -556,7 +483,6 @@ option fields encode the interaction state.
 - `NodeGraphPhase::is_panning` `fn is_panning(&self) -> bool` — True while actively panning the background after exceeding the drag threshold.
 - `NodeGraphPhase::is_dragging_nodes` `fn is_dragging_nodes(&self) -> bool` — True while actively dragging nodes past the drag threshold.
 - `NodeGraphPhase::connecting_from` `fn connecting_from(&self) -> Option<&PortEndpoint>` — Returns the active wire drag's origin endpoint, if connecting by pointer or keyboard.
-- `NodeGraphPhase::drop_target` `fn drop_target(&self) -> Option<&GraphNodeId>` — Returns the currently highlighted drop-target group during a node drag, if any.
 
 **Implements:** `Clone`, `Debug`, `Default`, `PartialEq`
 
@@ -605,14 +531,6 @@ Semantic colour role resolved against `Kit` tokens for ports, nodes, and edges.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
-### type EdgeRouter
-`rune_kit::EdgeRouter`
-```rust
-type EdgeRouter = Rc<dyn Fn([f32; 2], PortSide, [f32; 2], PortSide, &GraphEdge) -> Option<Path>>;
-```
-Custom edge routing callback returning a world-space `Path` for an edge, or `None` to fall
-back to the edge's built-in `EdgeStyle`.
-
 ### fn connection_count
 `rune_kit::connection_count`
 ```rust
@@ -642,27 +560,12 @@ fn distance_to_edge(point: [f32; 2], style: EdgeStyle, from: [f32; 2], from_side
 ```
 Approximate shortest distance from world point `point` to a routed edge curve.
 
-### fn distance_to_path
-`rune_kit::distance_to_path`
-```rust
-fn distance_to_path(point: [f32; 2], path: &Path) -> f32
-```
-Shortest Euclidean distance from `point` to any finite segment of a flattened `Path`.
-Returns `f32::INFINITY` when `path` has no finite segments.
-
 ### fn distance_to_segment
 `rune_kit::distance_to_segment`
 ```rust
 fn distance_to_segment(p: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32
 ```
 Shortest Euclidean distance from `p` to line segment `a`–`b`.
-
-### fn edge_label_el_key
-`rune_kit::edge_label_el_key`
-```rust
-fn edge_label_el_key(graph_key: &str, edge_id: &GraphEdgeId) -> String
-```
-Element key assigned to a mounted midpoint edge label pill inside a `NodeGraph`.
 
 ### fn edge_midpoint
 `rune_kit::edge_midpoint`
@@ -708,13 +611,6 @@ fn normalize_rect(a: [f32; 2], b: [f32; 2]) -> [f32; 4]
 ```
 Normalizes two opposite corners into `[min_x, min_y, width, height]`.
 
-### fn path_midpoint
-`rune_kit::path_midpoint`
-```rust
-fn path_midpoint(path: &Path) -> Option<[f32; 2]>
-```
-Visual arc-length midpoint of `path`, or the center of its bounding box when zero-length.
-
 ### fn port_el_key
 `rune_kit::port_el_key`
 ```rust
@@ -742,15 +638,6 @@ Returns `true` when axis-aligned rectangles `[x, y, w, h]` intersect (inclusive 
 fn snap_point(point: [f32; 2], spacing: Option<f32>) -> [f32; 2]
 ```
 Snaps `point` to a square grid of `spacing` world points when `spacing` is finite and positive.
-
-### fn snap_point_xy
-`rune_kit::snap_point_xy`
-```rust
-fn snap_point_xy(point: [f32; 2], spacing: Option<[f32; 2]>) -> [f32; 2]
-```
-Snaps `point` independently along X and Y using `spacing` (`[step_x, step_y]`) in world points.
-Each axis snaps when its step is finite and positive; non-positive or non-finite steps leave
-that axis unsnapped.
 
 ### fn step_edge_points
 `rune_kit::step_edge_points`
@@ -808,13 +695,6 @@ Default pointer hit-test tolerance for clicking or hovering edges, in world poin
 const DEFAULT_GRID_SPACING: f32;
 ```
 Default background grid pitch in world points.
-
-### const DEFAULT_GROUP_SIZE
-`rune_kit::DEFAULT_GROUP_SIZE`
-```rust
-const DEFAULT_GROUP_SIZE: [f32; 2];
-```
-Default fallback dimensions `[width, height]` in world points for an empty auto-sized group.
 
 ### const DEFAULT_NODE_SIZE
 `rune_kit::DEFAULT_NODE_SIZE`

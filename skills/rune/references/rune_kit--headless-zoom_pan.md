@@ -15,9 +15,6 @@ GPU layer without rebuilding the view (`Tx::live_only`).
 **ZoomPan methods**
 - `ZoomPan::new` `fn new() -> Self` — Creates a bounded zoom/pan state starting in `ZoomPanView::Fit`.
 - `ZoomPan::new_unbounded` `fn new_unbounded() -> Self` — Creates an unbounded (infinite canvas) zoom/pan state starting at `scale` `1.0` and pan `[0.0, 0.0]`.
-- `ZoomPan::wheel_mode` `fn wheel_mode(&self) -> WheelMode` — Current plain mouse-wheel behaviour (default `WheelMode::Pan`).
-- `ZoomPan::set_wheel_mode` `fn set_wheel_mode(&mut self, mode: WheelMode)` — Sets how a plain mouse wheel behaves on this canvas.
-- `ZoomPan::with_wheel_mode` `fn with_wheel_mode(self, mode: WheelMode) -> Self` — Builder-style plain mouse-wheel mode configuration.
 - `ZoomPan::view` `fn view(&self) -> ZoomPanView` — The raw `ZoomPanView` state (`Fit` or `Held`).
 - `ZoomPan::set_view` `fn set_view(&mut self, view: ZoomPanView, tx: &mut Tx)` — Replaces the view directly and syncs the live pan offset.
 - `ZoomPan::geom` `fn geom(&self) -> ZoomPanGeom` — The last measured `ZoomPanGeom`.
@@ -41,10 +38,8 @@ GPU layer without rebuilding the view (`Tx::live_only`).
 - `ZoomPan::overflows` `fn overflows(&self) -> bool` — True when the canvas can pan (always true for unbounded canvases, or when scaled content overflows the padded viewport on either axis).
 - `ZoomPan::step_event` `fn step_event(&mut self, event: ZoomPanEvent, tx: &mut Tx)` — Advances the internal gesture state machine for `event` and executes its effects.
 - `ZoomPan::handle_drag` `fn handle_drag(&mut self, d: &Drag, tx: &mut Tx)` — Handles a pointer drag event on the canvas background.
-- `ZoomPan::handle_wheel` `fn handle_wheel(&mut self, e: WheelEvent, tx: &mut Tx) -> bool` — Handles wheel panning and cursor-anchored zooming using `Self::wheel_mode`.
-- `ZoomPan::handle_wheel_with_mode` `fn handle_wheel_with_mode(&mut self, e: WheelEvent, mode: WheelMode, tx: &mut Tx) -> bool` — Like `Self::handle_wheel`, using an explicit `mode` instead of `Self::wheel_mode`.
-- `ZoomPan::handle_magnify` `fn handle_magnify(&mut self, e: MagnifyEvent, tx: &mut Tx) -> bool` — Handles trackpad pinch / magnification using `Self::wheel_mode`.
-- `ZoomPan::handle_magnify_with_mode` `fn handle_magnify_with_mode(&mut self, e: MagnifyEvent, mode: WheelMode, tx: &mut Tx) -> bool` — Like `Self::handle_magnify`, using an explicit `mode` instead of `Self::wheel_mode`.
+- `ZoomPan::handle_wheel` `fn handle_wheel(&mut self, e: WheelEvent, tx: &mut Tx) -> bool` — Handles wheel panning and Ctrl/⌘ + wheel cursor-anchored zooming.
+- `ZoomPan::handle_magnify` `fn handle_magnify(&mut self, e: MagnifyEvent, tx: &mut Tx) -> bool` — Handles trackpad pinch / magnification zooming anchored at the pointer.
 - `ZoomPan::handle_key` `fn handle_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool` — Handles `+`/`=`, `-`/`_`, and `0` keyboard shortcuts (bare or with ⌘/Ctrl).
 
 **Implements:** `Debug`, `Default`
@@ -91,18 +86,6 @@ pub enum CanvasBounds {
 ```
 Whether a zoom/pan canvas clamps panning to its content bounds or allows free movement in an
 infinite world plane.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
-
-### enum WheelMode
-`rune_kit::WheelMode`
-```rust
-pub enum WheelMode {
-    Pan,  // Plain mouse wheel pans; `Ctrl`/`⌘` + wheel zooms around the pointer (default).
-    Zoom,  // Plain mouse wheel zooms around the pointer; `Shift`/`Ctrl`/`⌘` + wheel pans. `Ctrl+Option+wheel` and two-finger touch pans (`WheelEvent::touch`) always pan.
-}
-```
-How a plain mouse wheel behaves on a `ZoomPan` canvas.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
@@ -188,20 +171,6 @@ fn bind_canvas_lens(pane: El, lens: Lens<ZoomPan>, focus_key: String) -> El
 ```
 Like `bind_canvas`, accepting a pre-erased `crate::Lens<ZoomPan>` without threading
 `<S: 'static>`.
-
-### fn bind_canvas_lens_with_wheel_mode
-`rune_kit::headless::zoom_pan::bind_canvas_lens_with_wheel_mode`
-```rust
-fn bind_canvas_lens_with_wheel_mode(pane: El, lens: Lens<ZoomPan>, focus_key: String, wheel_mode: Option<WheelMode>) -> El
-```
-Like `bind_canvas_lens`, optionally overriding `ZoomPan::wheel_mode` for wheel events.
-
-### fn bind_canvas_with_wheel_mode
-`rune_kit::zoom_pan::bind_canvas_with_wheel_mode`
-```rust
-fn bind_canvas_with_wheel_mode<S: 'static>(pane: El, lens: Rc<dyn Fn(&'a mut S) -> &'a mut ZoomPan>, focus_key: String, wheel_mode: Option<WheelMode>) -> El
-```
-Like `bind_canvas`, optionally overriding `ZoomPan::wheel_mode` for wheel events.
 
 ### fn clamp_axis
 `rune_kit::zoom_pan::clamp_axis`

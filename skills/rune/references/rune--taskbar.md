@@ -15,36 +15,21 @@ A window's taskbar state.
 - `Taskbar::new` `fn new() -> Self`
 - `Taskbar::progress` `fn progress(self, progress: TaskbarProgress) -> Self`
 - `Taskbar::badge` `fn badge(self, count: u32, description: impl Into<String>) -> Self` — A count over the button's corner (above 9 it reads "9+"); 0 shows none. `description` is what the taskbar tells a screen reader, such as "2 sessions need you".
-- `Taskbar::dot` `fn dot(self, description: impl Into<String>) -> Self` — An unnumbered dot badge ("something is unread" without a numeric count).
 - `Taskbar::count` `fn count(&self) -> u32`
-- `Taskbar::shown_badge` `fn shown_badge(&self) -> Option<AppBadge>` — Returns the active badge (`Some(AppBadge::Count(n))` with `n > 0`, `Some(AppBadge::Dot)`, or `None`).
-- `Taskbar::badge_description` `fn badge_description(&self) -> &str` — Returns the screen-reader description attached to the active badge, or `""` when none is set.
 - `Taskbar::shown_progress` `fn shown_progress(&self) -> TaskbarProgress`
 
 **Implements:** `Clone`, `Debug`, `Default`, `Eq`, `PartialEq`
-
-### enum AppBadge
-`rune::taskbar::AppBadge`
-```rust
-pub enum AppBadge {
-    Count(u32),  // A numeric unread or attention count (`0` clears the badge).
-    Dot,  // An unnumbered indicator dot ("something is unread" without a numeric count).
-}
-```
-What a badge on a window's taskbar button or the app's Dock/launcher icon displays.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `From<u32>`, `PartialEq`, `TrivialClone`
 
 ### enum AppBadgeError
 `rune::taskbar::AppBadgeError`
 ```rust
 pub enum AppBadgeError {
     Unsupported,  // The current platform or browser does not support an app-wide badge.
-    NotMainThread,  // `set_badge` / `set_app_badge` was called off the macOS main thread.
+    NotMainThread,  // `set_app_badge` was called off the macOS main thread.
     NoApplication,  // AppKit's shared `NSApplication` instance has not been initialized yet.
 }
 ```
-Errors returned by `set_badge` and `set_app_badge`.
+Errors returned by `set_app_badge`.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Display`, `Eq`, `Error`, `PartialEq`, `TrivialClone`
 
@@ -67,37 +52,20 @@ The bar under a window's taskbar button.
 ```rust
 fn set_app_badge(count: Option<u32>) -> Result<(), AppBadgeError>
 ```
-Sets or clears a numeric app-wide icon badge without requiring a window handle.
-
-Delegates to `set_badge` with `count.map(AppBadge::Count)`. To show an unnumbered indicator
-dot instead of a count, call `set_badge` with `Some(AppBadge::Dot)`.
-
-### fn set_badge
-`rune::taskbar::set_badge`
-```rust
-fn set_badge(badge: Option<AppBadge>) -> Result<(), AppBadgeError>
-```
-Sets or clears an app-wide icon badge (count or unnumbered dot) without requiring a window
-handle.
+Sets or clears an app-wide icon badge without requiring a window handle.
 
 - **macOS:** sets or clears an app-wide Dock badge override on the main thread:
-  - `Some(AppBadge::Count(n))` with `n > 0` displays `n` on the Dock icon and overrides
-    per-window badges from `crate::WindowHandle::set_taskbar`, persisting as windows open or
-    close (including after the last window closes while the app keeps running).
-  - `Some(AppBadge::Dot)` displays `"•"` on the Dock icon in a single `setBadgeLabel:` call,
-    overrides per-window badges, and persists across window open and close (including after the
-    last window closes).
-  - `Some(AppBadge::Count(0))` hides the Dock badge even while windows report non-zero counts
-    or dots.
+  - `Some(n)` with `n > 0` displays `n` on the Dock icon and overrides per-window counts from
+    `crate::WindowHandle::set_taskbar`, persisting as windows open or close (including after
+    the last window closes while the app keeps running).
+  - `Some(0)` hides the Dock badge even while windows report non-zero taskbar counts.
   - `None` clears the app-wide override and immediately restores the live per-window aggregate.
   Requires the main thread (`AppBadgeError::NotMainThread`) and an already initialized
   `NSApplication` (`AppBadgeError::NoApplication`); it never creates a plain `NSApplication`
   ahead of Rune's event loop.
-- **Web (`wasm32`):** calls the browser Badging API (`navigator.setAppBadge(n)` for
-  `Some(AppBadge::Count(n))` with `n > 0`, 0-argument `navigator.setAppBadge()` for
-  `Some(AppBadge::Dot)`, and `navigator.clearAppBadge()` for `None` and
-  `Some(AppBadge::Count(0))`), returning `AppBadgeError::Unsupported` when the browser does
-  not expose the Badging API.
+- **Web (`wasm32`):** calls the browser Badging API (`navigator.setAppBadge(n)` for `Some(n)`
+  with `n > 0`, `navigator.clearAppBadge()` for `None` and `Some(0)`), returning
+  `AppBadgeError::Unsupported` when the browser does not expose the Badging API.
 - **Elsewhere:** returns `AppBadgeError::Unsupported`.
 
 ### fn set_linux_desktop_id

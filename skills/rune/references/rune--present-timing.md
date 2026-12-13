@@ -109,7 +109,7 @@ pub struct FrameEncoded {
 One frame a window ran, as `App::on_frame_encoded` and `FrameObservation::Encoded` report it.
 
 **FrameEncoded methods**
-- `FrameEncoded::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`, `App::window_key`, or `WebIsland::new`; defaults to `"main"` for `App::run`).
+- `FrameEncoded::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`; `"main"` for `App::run`).
 - `FrameEncoded::at` `fn at(&self) -> Instant` — For `Drawn`, when encoding finished: right after the frame's commands were submitted, before it was presented. Otherwise, when the window decided to draw nothing.
 - `FrameEncoded::outcome` `fn outcome(&self) -> FrameOutcome`
 - `FrameEncoded::skipped` `fn skipped(&self) -> Option<FrameSkip>` — Per-attempt reason this frame was skipped: `Some(reason)` whenever `outcome` is `FrameOutcome::Skipped`, and `None` for `FrameOutcome::Drawn` and `FrameOutcome::Unchanged`.
@@ -248,7 +248,7 @@ and `WindowSpec::on_frame_stage`.
 - `FrameStageEvent::at` `fn at(&self) -> Instant` — CPU wall-clock timestamp when this boundary was reached.
 - `FrameStageEvent::stage` `fn stage(&self) -> FrameStage` — Which stage entered or exited.
 - `FrameStageEvent::boundary` `fn boundary(&self) -> StageBoundary` — Whether this event marks entering (`StageBoundary::Begin`) or leaving (`StageBoundary::End`) the stage.
-- `FrameStageEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`, `App::window_key`, or `WebIsland::new`; defaults to `"main"` for `App::run`).
+- `FrameStageEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`; `"main"` for `App::run`).
 - `FrameStageEvent::seq` `fn seq(&self) -> Option<u64>` — Per-window frame sequence number matching `FrameEncoded::seq` and `FramePresented::seq` for work inside a frame, or `None` for out-of-frame work (startup text setup, idle `Tx::prepare_text` warming, or event-turn fallback outside a redraw).
 
 **Implements:** `Clone`, `Debug`
@@ -429,7 +429,7 @@ reports it.
 
 **WindowFocusEvent methods**
 - `WindowFocusEvent::at` `fn at(&self) -> Instant` — CPU wall-clock timestamp when the window host received the native focus change.
-- `WindowFocusEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new` or `App::window_key`; defaults to `"main"` for `App::run`).
+- `WindowFocusEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`; `"main"` for `App::run`).
 - `WindowFocusEvent::focused` `fn focused(&self) -> bool` — `true` when the window gained focus, `false` when it lost focus.
 
 **Implements:** `Clone`, `Debug`
@@ -450,7 +450,7 @@ captures user input content.
 **WindowKeyEvent methods**
 - `WindowKeyEvent::at` `fn at(&self) -> Instant` — CPU wall-clock timestamp when the window host received the native key event on the UI thread.
 - `WindowKeyEvent::input_time` `fn input_time(&self) -> Option<Instant>` — Platform event timestamp when available (on macOS, the `NSEvent` timestamp; otherwise the host receipt time), matching `Tx::input_time`. Subtracting `input_time` from `at` isolates OS/winit delivery delay before Rune received the key.
-- `WindowKeyEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new` or `App::window_key`; defaults to `"main"` for `App::run`).
+- `WindowKeyEvent::window` `fn window(&self) -> Option<&str>` — The window's key (`WindowSpec::new`; `"main"` for `App::run`).
 - `WindowKeyEvent::pressed` `fn pressed(&self) -> bool` — `true` for a key press, `false` for a key release.
 - `WindowKeyEvent::repeat` `fn repeat(&self) -> bool` — `true` when the platform marked this key event as an auto-repeat.
 - `WindowKeyEvent::has_focus` `fn has_focus(&self) -> bool` — `true` when a focusable control in this window had keyboard focus before routing.

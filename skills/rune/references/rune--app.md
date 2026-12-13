@@ -12,7 +12,7 @@ pub struct App<S: 'static> {
 An `AppSpec` with its lifetime: by default it opens one window and quits when it closes,
 like `rune::run`.
 
-**App methods** (201) are split by topic into: `rune--App-active_trim.md`, `rune--App-config.md`, `rune--App-core.md`, `rune--App-dev_state.md`, `rune--App-displays.md`, `rune--App-frame_sink.md`, `rune--App-geometry.md`, `rune--App-headless.md`, `rune--App-hooks.md`, `rune--App-keyboard_dispatch.md`, `rune--App-keymap.md`, `rune--App-loss_latch.md`, `rune--App-mod.md`, `rune--App-observability.md`, `rune--App-options.md`, `rune--App-pacing.md`, `rune--App-placement.md`, `rune--App-pointer_dispatch.md`, `rune--App-quit_request.md`, `rune--App-resize_sync.md`, `rune--App-run.md`, `rune--App-saved_state.md`, `rune--App-service.md`, `rune--App-settle.md`, `rune--App-spec.md`, `rune--App-state.md`, `rune--App-testing.md`, `rune--App-web.md`, `rune--App-window_event.md`
+**App methods** (199) are split by topic into: `rune--App-active_trim.md`, `rune--App-config.md`, `rune--App-core.md`, `rune--App-dev_state.md`, `rune--App-displays.md`, `rune--App-frame_sink.md`, `rune--App-geometry.md`, `rune--App-headless.md`, `rune--App-hooks.md`, `rune--App-keyboard_dispatch.md`, `rune--App-keymap.md`, `rune--App-loss_latch.md`, `rune--App-mod.md`, `rune--App-observability.md`, `rune--App-options.md`, `rune--App-pacing.md`, `rune--App-placement.md`, `rune--App-pointer_dispatch.md`, `rune--App-quit_request.md`, `rune--App-resize_sync.md`, `rune--App-run.md`, `rune--App-saved_state.md`, `rune--App-service.md`, `rune--App-settle.md`, `rune--App-spec.md`, `rune--App-state.md`, `rune--App-testing.md`, `rune--App-web.md`, `rune--App-window_event.md`
 
 ### struct AppHandle
 `rune::AppHandle`
@@ -37,17 +37,12 @@ loop; nothing polls. Window requests collapse to the latest.
 - `AppHandle::minimize` `fn minimize(&self)` — Minimize the window, as `Tx::minimize` does from a handler. Does nothing for a hidden window, a panel or launcher, or one that can't minimize. After a `show` it minimizes the shown window; a later `open`, `focus`, `hide` or `close` cancels it, and it cancels an earlier `focus`.
 - `AppHandle::quit` `fn quit(&self)` — Quit the app: every open window's `App::on_quit` runs, the window closes without `on_close`, and `run` returns.
 - `AppHandle::relaunch` `fn relaunch(&self)` — Quit the app as `AppHandle::quit` does, then start it again with the same arguments once this process has exited (`Tx::relaunch`). Web: as `quit`.
-- `AppHandle::request_quit` `fn request_quit(&self)` — Request an application quit routed through every live window's `App::on_quit_request` hook with `QuitReason::User`.
-- `AppHandle::request_relaunch` `fn request_relaunch(&self)` — Request an application quit followed by a relaunch, routed through every live window's `App::on_quit_request` hook with `QuitReason::User`.
-- `AppHandle::request_quit_then` `fn request_quit_then(&self, reason: QuitReason, on_decision: impl FnOnce(bool) + Send + 'static)` — Request application quit consent for `reason` (for example `QuitReason::Update`) and invoke `on_decision` once with `true` when all live windows allow (keeping windows live until the caller invokes `AppHandle::quit` or `Tx::quit`), or `false` on cancellation, OS session end, or a superseding request.
-- `AppHandle::cancel_quit` `fn cancel_quit(&self)` — Cancel a pending deferred quit/relaunch/update-handoff request or an approved handoff, returning quit consent to idle and firing any pending `Self::request_quit_then` callback with `false`.
 - `AppHandle::set_dock_icon` `fn set_dock_icon(&self, visible: bool)` — macOS: show or hide the app's Dock icon (and app menu) while it runs, switching between the regular and accessory activation policies. Does nothing elsewhere.
 - `AppHandle::set_color_scheme` `fn set_color_scheme(&self, scheme: ColorScheme)` — Override the native light or dark appearance across the whole application.
 - `AppHandle::is_visible` `fn is_visible(&self) -> bool` — Whether the window is on screen (shown, not hidden or closed). Minimized and occluded windows count as shown.
 - `AppHandle::is_minimized` `fn is_minimized(&self) -> Option<bool>` — Whether the window is currently minimized.
 - `AppHandle::window_error` `fn window_error(&self) -> Option<String>` — Why the window couldn't be created last time (no display, no GPU adapter or device), until a later creation succeeds. Needs `keep_running` or `windowless` to stay alive.
 - `AppHandle::mount_web_island` `fn mount_web_island(&self, island: WebIsland<S>) -> IslandHandle` — Dynamically mount an additional web island sharing this app's state `S` into `<canvas id="…">` while the app is running (or at startup if called before `App::run`).
-- `AppHandle::memory` `fn memory(&self) -> Option<IslandMemory>` — Samples this app's primary web canvas memory footprint on demand (GPU resources, configured canvas surface, per-island CPU runtime estimate, sharing flags, and app-wide shared resources reported once).
 - `AppHandle::update` `fn update(&self, f: impl FnOnce(&mut S, &mut Tx) + Send + 'static)` — Change the state from this thread: `f` runs on the UI thread, in call order, even while no window shows, and the next frame commits it with the motion its `Tx` asks for.
 - `AppHandle::update_if` `fn update_if(&self, f: impl FnOnce(&mut S, &mut Tx) -> bool + Send + 'static)` — `update` for a timer or feed that often finds nothing new: `f` returns whether it changed state the view reads, as `AppSpec::poll` does. On false the view doesn't re-run and the window doesn't redraw (a hidden one doesn't refresh), while what `f` asked of its `Tx` still happens: clipboard, close and quit, menus, `wake_after`, and scrolls, which take a frame. Several updates drained together commit once if any returned true.
 - `AppHandle::snapshot_static_html` `fn snapshot_static_html(&self, opts: StaticHtmlOptions, f: impl FnOnce(&mut S, Result<StaticHtmlSnapshot, StaticHtmlError>, &mut Tx) + Send + 'static)` — Captures the running app's current laid-out frame as a static `[data-rune-static]` HTML and CSS first-frame snapshot on the UI thread without mutating layout, scroll, or animations.
@@ -58,7 +53,7 @@ loop; nothing polls. Window requests collapse to the latest.
 - `AppHandle::wake_urgent` `fn wake_urgent(&self)` — Wake the event loop so `AppSpec::poll` runs, also while the window is hidden, and arm one-shot urgent frame admission on macOS so the next drawn frame may bypass display-link `Wait` once by advancing its target to now.
 - `AppHandle::update_urgent` `fn update_urgent(&self, f: impl FnOnce(&mut S, &mut Tx) + Send + 'static)` — Like `update`, and arms one-shot urgent frame admission on macOS for the resulting frame (see `wake_urgent`).
 - `AppHandle::overlay` `fn overlay<T: 'static>(&self, build: impl FnOnce() -> (OverlaySpec<T>, T) + Send + 'static) -> OverlayHandle<T>` — Adds a transparent overlay to the running app from any thread and returns its `OverlayHandle` immediately.
-- `AppHandle::set_menu` `fn set_menu(&self, items: impl IntoIterator<Item = MenuItem<S>>) -> Result<(), MenuError>` — Replace all this App's custom items, preserving native defaults on macOS, rebuilding the attached Win32 menu bar on standard OS-decorated Windows windows, updating the exported `com.canonical.dbusmenu` global menu on Linux (with the `dbus` feature), and rebuilding `UIMenuSystem.mainSystem` on iOS / iPadOS. Validates and queues the new snapshot; enabled/checked changes reach the native menu bar on the next event-loop drain. Native installation failures are retained by take_menu_errors(). On unsupported platforms (web, Android, or Linux without `dbus`) this returns Unsupported without changing anything (except inside a headless run). Named top-level menus also take the app's current labels (`rune::set_labels`), so an app calls this again after its language changes.
+- `AppHandle::set_menu` `fn set_menu(&self, items: impl IntoIterator<Item = MenuItem<S>>) -> Result<(), MenuError>` — Replace all this App's custom items, preserving native defaults on macOS, rebuilding the attached Win32 menu bar on standard OS-decorated Windows windows, and rebuilding `UIMenuSystem.mainSystem` on iOS / iPadOS. Validates and queues the new snapshot; enabled/checked changes reach the native menu bar on the next event-loop drain. Native installation failures are retained by take_menu_errors(). On unsupported platforms (Linux, web, Android) this returns Unsupported without changing anything (except inside a headless run). Named top-level menus also take the app's current labels (`rune::set_labels`), so an app calls this again after its language changes.
 - `AppHandle::take_menu_errors` `fn take_menu_errors(&self) -> Vec<MenuError>`
 - `AppHandle::register_url_scheme` `fn register_url_scheme(&self, scheme: &str) -> RegisterUrlScheme` — Make this app the system's default handler for `scheme` (`"myapp"`, without `:` or `//`), so `myapp://` links reach `App::on_open_url` even when another app handled the scheme before: for an app replacing another under the same scheme, or a "make this my default" setting. Callable from any thread; the request runs on the UI thread as an `AppHandle::update` does, and the returned future answers it.
 - `AppHandle::register_shortcut` `fn register_shortcut(&self, shortcut: Shortcut, handler: impl Fn(&mut S, &mut Tx) + Send + Sync + 'static) -> Result<ShortcutId, ShortcutError>` — Register a shortcut and return the actual backend result. On the app thread this is immediate; on macOS/Windows other threads wait for the loop to process the request. Do not join such callers from the app thread. Linux registrations can run off-thread; use a worker for Wayland consent dialogs to keep the UI responsive. Portal consent is bounded to two minutes and the user may choose a different trigger.
@@ -112,50 +107,9 @@ affecting sibling islands mounted on the same page.
 - `IslandHandle::is_mounted` `fn is_mounted(&self) -> bool` — Whether this island is currently mounted and has not been asked to unmount.
 - `IslandHandle::mount_error` `fn mount_error(&self) -> Option<String>` — Why this island failed to mount (for example, an unsupported app mode, a missing or duplicate `<canvas id="…">`, or window creation failure), if mounting failed.
 - `IslandHandle::request_redraw` `fn request_redraw(&self)` — Schedules a redraw on this island's canvas without disturbing sibling islands.
-- `IslandHandle::memory` `fn memory(&self) -> Option<IslandMemory>` — Samples this web island's memory footprint on demand (GPU resources, configured canvas surface, per-island CPU runtime estimate, and sharing flags).
 - `IslandHandle::unmount` `fn unmount(&self)` — Unmounts this island from its `<canvas>`, releasing its listeners, `ResizeObserver`, frame wakes, surface, and `[data-rune-a11y]` mirror while leaving sibling islands alive. Safe to call multiple times or before the island finishes mounting.
 
 **Implements:** `Clone`, `Debug`
-
-### struct IslandMemory
-`rune::IslandMemory`
-```rust
-pub struct IslandMemory {
-    pub gpu: Option<GpuResourceUsage>,  // Logical GPU textures and buffers owned by this island's renderer (`None` on CPU-only, before GPU initialization, or after GPU loss).
-    pub surface: Option<SurfaceConfigSummary>,  // Physical configuration of this island's own canvas surface (`None` on CPU-only, when unconfigured while hidden/occluded, after GPU loss, or when `IslandMemorySharing::surface` is `true` and the shared surface is reported in `Self::shared`).
-    pub runtime: RuntimeMemory,  // Per-island CPU heap estimate (excluding shared font collections).
-    pub sharing: IslandMemorySharing,  // Which resources this island currently shares with sibling islands of the same app.
-    pub shared: Option<SharedIslandMemory>,  // App-wide shared resources, populated once on `crate::AppHandle::memory` and `None` on sibling `crate::IslandHandle::memory` snapshots.
-}
-```
-On-demand memory snapshot for one web canvas island (`crate::AppHandle::memory` or
-`crate::IslandHandle::memory`).
-
-Shared app-wide resources live in `Self::shared` on the primary `crate::AppHandle::memory`
-snapshot only (`None` on sibling `crate::IslandHandle::memory` snapshots), so a host can sum
-`Self::gpu_bytes`, `Self::total_cpu_bytes`, and `Self::surface_single_buffer_bytes` across
-the primary app and all sibling islands without double-counting.
-
-**IslandMemory methods**
-- `IslandMemory::gpu_bytes` `fn gpu_bytes(&self) -> u64` — Total logical GPU bytes owned by this island's renderer (`0` when `Self::gpu` is `None`).
-- `IslandMemory::exclusive_cpu_bytes` `const fn exclusive_cpu_bytes(&self) -> u64` — Per-island exclusive CPU heap estimate (`self.runtime.total_bytes()`), excluding `Self::shared`.
-- `IslandMemory::total_cpu_bytes` `const fn total_cpu_bytes(&self) -> u64` — CPU heap estimate including `Self::shared` when present (primary snapshot only), so summing across primary + sibling snapshots counts shared font collections exactly once.
-- `IslandMemory::surface_single_buffer_bytes` `const fn surface_single_buffer_bytes(&self) -> u64` — Single-buffer surface bytes attributed to this snapshot (`self.surface` when per-island, or `self.shared.surface` on the primary snapshot when shared), so summing across primary + sibling snapshots counts each surface once.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `PartialEq`, `TrivialClone`
-
-### struct IslandMemorySharing
-`rune::IslandMemorySharing`
-```rust
-pub struct IslandMemorySharing {
-    pub device: bool,  // `true` when this island shares its WebGPU device and queue with sibling islands.
-    pub fonts: bool,  // `true` when this island shares its font collection, alias map, and loaded-file table.
-    pub surface: bool,  // `true` when this island shares a single compositor `wgpu::Surface` with sibling islands.
-}
-```
-Which backing resources an island currently shares with sibling islands of the same app.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
 ### struct RemoteNotificationCompletion
 `rune::RemoteNotificationCompletion`
@@ -178,27 +132,6 @@ completion block runs exactly once.
 - `RemoteNotificationCompletion::finish` `fn finish(self, result: RemoteNotificationFetchResult)` — Completes the remote-notification delivery with `result` and invokes UIKit's `fetchCompletionHandler` block once. Safe to call from any thread.
 
 **Implements:** `Debug`, `Drop`
-
-### struct RuntimeMemory
-`rune::RuntimeMemory`
-```rust
-pub struct RuntimeMemory {
-    pub retained_tree_bytes: u64,  // Retained element tree arenas, node tables, paths, keys, boxes, and deduplicated handlers.
-    pub layout_bytes: u64,  // Taffy layout storage, commit apply scratch, layout-read tables, and mounted/parked virtuals.
-    pub paint_interaction_bytes: u64,  // Paint instance/mark buffers, paint scratch/keep, hit-test/motion/scroll tables, animation scene, and CPU image backing pages.
-    pub text_caches_bytes: u64,  // Per-instance shaped text caches, glyph/icon caches, and private font metadata (excluding shared font collections reported in `SharedIslandMemory::font_collection_bytes`).
-    pub cpu_glyph_atlas_bytes: u64,  // CPU glyph mask atlas shadow pages, sparse masks, and CPU Windfoil outline texels.
-}
-```
-Per-island CPU heap memory estimate (in bytes), excluding shared font collections.
-
-Values are order-of-magnitude estimates derived from the island's live retained tree, layout
-and virtual-list arenas, paint/interaction tables, shaped text caches, and CPU glyph atlas.
-
-**RuntimeMemory methods**
-- `RuntimeMemory::total_bytes` `const fn total_bytes(&self) -> u64` — Total estimated per-island CPU heap bytes across all five buckets.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
 ### struct SavedState
 `rune::SavedState`
@@ -267,47 +200,6 @@ headless script `{"service": ...}` event) and delivered to `App::on_service`.
 
 **Implements:** `Clone`, `Debug`, `Default`, `Eq`, `PartialEq`
 
-### struct SharedIslandMemory
-`rune::SharedIslandMemory`
-```rust
-pub struct SharedIslandMemory {
-    pub device_epoch: u64,  // Monotonic GPU device epoch (`0` when CPU-only, uninitialized, or after GPU loss).
-    pub device_shared: bool,  // Whether the app currently shares a WebGPU device across islands.
-    pub font_collection_bytes: u64,  // Estimated CPU heap bytes of the shared font collection, alias map, and loaded-file table (`0` when fonts are not shared).
-    pub surface: Option<SurfaceConfigSummary>,  // Shared `wgpu::Surface` configuration when `IslandMemorySharing::surface` is `true` (`None` while each island owns its own canvas surface).
-}
-```
-App-wide resources shared across islands, populated once on `crate::AppHandle::memory` and
-omitted (`None`) on sibling `crate::IslandHandle::memory` snapshots so summing primary and
-sibling snapshots never double-counts.
-
-**SharedIslandMemory methods**
-- `SharedIslandMemory::total_cpu_bytes` `const fn total_cpu_bytes(&self) -> u64` — Total shared CPU heap bytes counted once for the app.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
-
-### struct SurfaceConfigSummary
-`rune::SurfaceConfigSummary`
-```rust
-pub struct SurfaceConfigSummary {
-    pub width: u32,  // Configured physical canvas width in pixels.
-    pub height: u32,  // Configured physical canvas height in pixels.
-    pub format: TextureFormat,  // Configured surface pixel format.
-    pub bytes_per_pixel: u32,  // Logical bytes per pixel for `Self::format`.
-    pub usage: TextureUsages,  // Configured surface texture usages.
-}
-```
-Physical configuration of a live canvas `wgpu::Surface`, allowing a host to estimate the
-browser's swap-buffer pool (typically 3–4 buffers of `Self::single_buffer_bytes`).
-
-**SurfaceConfigSummary methods**
-- `SurfaceConfigSummary::new` `fn new(width: u32, height: u32, format: TextureFormat, usage: TextureUsages) -> Self` — Builds a summary for a configured `(width, height, format, usage)` surface, deriving `Self::bytes_per_pixel` from `format`.
-- `SurfaceConfigSummary::from_config` `fn from_config(config: &SurfaceConfiguration) -> Self` — Builds a summary directly from an active `wgpu::SurfaceConfiguration`.
-- `SurfaceConfigSummary::single_buffer_bytes` `const fn single_buffer_bytes(&self) -> u64` — Logical byte size of one full surface buffer (`width * height * bytes_per_pixel`).
-- `SurfaceConfigSummary::estimated_swap_pool_bytes` `const fn estimated_swap_pool_bytes(&self, buffers: u32) -> u64` — Estimated logical swap-pool bytes for `buffers` surface buffers (`single_buffer_bytes() * buffers`).
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
-
 ### struct WebIsland
 `rune::WebIsland`
 ```rust
@@ -328,7 +220,6 @@ Ignored on native targets.
 - `WebIsland::size` `fn size(self, size: (f32, f32)) -> Self` — Fallback logical size `(width, height)` in CSS points when CSS does not size the canvas.
 - `WebIsland::fit_content_height` `fn fit_content_height(self) -> Self` — Size the island's `<canvas>` height to its content, like `crate::App::fit_content_height`.
 - `WebIsland::transparent` `fn transparent(self, transparent: bool) -> Self` — Composite the island's canvas transparently over the page.
-- `WebIsland::cpu_first` `fn cpu_first(self, mode: CpuFirst) -> Self` — Controls whether this island uses Rune's CPU 2D canvas renderer (`crate::CpuFirst::Only`) instead of starting on WebGPU/WebGL2.
 - `WebIsland::click_through_empty` `fn click_through_empty(self, enabled: bool) -> Self` — Pass pointer clicks, hovers, and wheel events over empty or transparent regions of this island's canvas through to underlying host DOM elements (see `crate::App::click_through_empty`). Defaults to `false`.
 - `WebIsland::preserve_host_focus` `fn preserve_host_focus(self, enabled: bool) -> Self` — Prevent this island's canvas from forcibly claiming keyboard focus from the host page on mount, redraws, or non-focusing pointer clicks (see `crate::App::preserve_host_focus`). Defaults to `false`.
 - `WebIsland::on_key` `fn on_key(self, f: fn(&mut S, &KeyEvent, &mut Tx) -> bool) -> Self` — Unhandled key callback scoped to this island's canvas focus.
@@ -336,11 +227,6 @@ Ignored on native targets.
 - `WebIsland::on_focus_exit` `fn on_focus_exit(self, f: fn(&mut S, FocusExit, &mut Tx)) -> Self` — Focus-exit callback scoped to this island's canvas under `Self::preserve_host_focus` (see `crate::App::on_focus_exit`).
 - `WebIsland::on_ready` `fn on_ready(self, f: impl FnMut(&WindowHandle) + Send + 'static) -> Self` — Callback run once after this island presents its first frame.
 - `WebIsland::on_frame_drawn` `fn on_frame_drawn(self, f: impl FnMut(&Runtime<S>) + Send + 'static) -> Self` — Runs on the UI thread after each drawn frame of this island with its runtime (`Runtime::window_key` identifies this island's `canvas_id`), like `crate::App::on_frame_drawn`.
-- `WebIsland::on_frame_encoded` `fn on_frame_encoded(self, f: impl FnMut(&FrameEncoded) + Send + 'static) -> Self` — Runs on the UI thread after each drawn frame of this island with its frame report (`FrameEncoded::window` identifies this island's `canvas_id`), like `crate::App::on_frame_encoded`.
-- `WebIsland::on_frame_stage` `fn on_frame_stage(self, f: impl FnMut(&FrameStageEvent) + Send + 'static) -> Self` — Runs on the UI thread at each CPU wall-time stage boundary of this island's startup and frames (`FrameStageEvent::window` identifies this island's `canvas_id`), like `crate::App::on_frame_stage`.
-- `WebIsland::on_frame_stage_when` `fn on_frame_stage_when(self, gate: FrameGate, f: impl FnMut(&FrameStageEvent) + Send + 'static) -> Self` — Like `Self::on_frame_stage`, but only activates when `gate` is enabled at scope entry, like `crate::App::on_frame_stage_when`.
-- `WebIsland::on_frame_observation_when` `fn on_frame_observation_when(self, gate: FrameGate, f: impl FnMut(FrameObservation<'_>) + Send + 'static) -> Self` — Runs on the UI thread for both stage boundaries and finished frame reports of this island whenever `gate` is enabled at redraw entry, like `crate::App::on_frame_observation_when`.
-- `WebIsland::redraw_when` `fn redraw_when<K: Hash>(self, f: impl Fn(&S) -> K + Send + 'static) -> Self` — Redraw this island on shared-state changes only when the hashed value returned by `f` changes (selector-style).
 
 ### enum CloseResponse
 `rune::CloseResponse`
@@ -403,7 +289,7 @@ Which stage of a web app's GPU lifecycle permanently fell back off the GPU.
 ```rust
 pub enum QuitResponse {
     Quit,  // Allow the application quit to proceed (running `App::on_quit` and `App::on_close` as usual, and letting a macOS logout or shutdown continue).
-    Defer,  // Cancel this quit request, keep the app running, and commit any state or `Tx` changes made in the hook (for example showing an unsaved-changes confirmation dialog). Resume later with `Tx::request_quit` / `Tx::quit` or cancel with `Tx::cancel_quit`.
+    Defer,  // Cancel this quit request, keep the app running, and commit any state or `Tx` changes made in the hook (for example showing an unsaved-changes confirmation dialog). Quit later with `Tx::quit` or `AppHandle::quit` without asking again.
 }
 ```
 Decision returned by `App::on_quit_request`, `App::on_quit_request_with_reason`,
@@ -421,9 +307,6 @@ App::new(AppSpec::new("Notes", (480.0, 320.0), || (true, false), |_, _| el()))
     })
     .run();
 ```
-
-**QuitResponse methods**
-- `QuitResponse::Allow` `const Allow: Self` — Alias for `QuitResponse::Quit` expressing consent to proceed with a quit, relaunch, last-window close, or update handoff.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `PartialEq`, `TrivialClone`
 

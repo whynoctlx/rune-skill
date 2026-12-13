@@ -128,7 +128,7 @@ Passed to view functions: the environment, plus runtime settings a view may decl
 - `Cx::provided` `fn provided<T: 'static>(&self) -> Option<Provided<T>>` — Returns the innermost value of type `T` put in scope around this `Cx` by `Self::provide`, or `None` if none is active. Preserved across `Self::retype`.
 - `Cx::shader_status` `fn shader_status(&self, spec: &ShaderSpec) -> ShaderStatus` — Non-blocking compilation readiness status of custom element shader `spec` on this window's or overlay's GPU renderer (`ShaderStatus::Pending`, `ShaderStatus::Ready`, or `ShaderStatus::Failed`).
 - `Cx::is_shader_ready` `fn is_shader_ready(&self, spec: &ShaderSpec) -> bool` — Shorthand for `self.shader_status(spec).is_ready()`.
-- `Cx::window_key` `fn window_key(&self) -> Option<&str>` — The key of the window this view is building for: the key passed to `SharedWindowSpec::new` or `WindowSpec::new`, `App::window_key` (defaulting to `"main"` for `App::run`, matching `WindowHandle::key` and `FrameEncoded::window`), or the `canvas_id` of a shared `WebIsland`.
+- `Cx::window_key` `fn window_key(&self) -> Option<&str>` — The key of the window this view is building for: the key passed to `SharedWindowSpec::new` or `WindowSpec::new`, `"main"` for `App::run` (matching `WindowHandle::key` and `FrameEncoded::window`), or the `canvas_id` of a shared `WebIsland`.
 - `Cx::current_url` `fn current_url(&self) -> Option<&str>` — The browser page's current URL (`window.location.href`) on web, seeded at startup before the first frame (for deep links) and kept synchronized across `popstate`, `hashchange`, `Tx::push_url`, and `Tx::replace_url`.
 - `Cx::window_size` `fn window_size(&self) -> (f32, f32)` — The window's content size in view points `(width, height)` that this commit lays out into (the headless viewport in headless runs, the stage size in an open playground, or the browser layout viewport in `App::web_document`, divided by `Self::zoom`).
 - `Cx::window_width` `fn window_width(&self) -> f32` — The width component of `Self::window_size` in view points.
@@ -849,22 +849,6 @@ scale `radii` by `Runtime::zoom` when page zoom is active.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `PartialEq`, `TrivialClone`
 
-### struct OverflowWarning
-`rune::OverflowWarning`
-```rust
-pub struct OverflowWarning {
-    pub path: String,  // Full element path (`ElementInfo::path`, for example `"settings/mcp/env-value-1"`).
-    pub kind: OverflowKind,  // Which overflow condition triggered this warning.
-    pub overflow_pt: f32,  // Horizontal overflow past the bounding box, in logical view points (`> 1.0`).
-    pub message: String,  // Human-readable diagnostic message (for example `"overflow: settings/mcp/env-value-1 216.1pt past its parent"`).
-}
-```
-One horizontal layout overflow diagnostic reported by
-`Runtime::overflow_warnings` and emitted into headless
-`--tree` `"warnings"`.
-
-**Implements:** `Clone`, `Debug`, `PartialEq`
-
 ### struct PaintBuffers
 `rune::PaintBuffers`
 ```rust
@@ -1161,7 +1145,7 @@ pub struct Runtime<S: 'static> {
 }
 ```
 
-**Runtime methods** (477) are split by topic into: `rune--Runtime-api.md`, `rune--Runtime-core.md`, `rune--Runtime-input.md`, `rune--Runtime-mod.md`, `rune--Runtime-paint.md`, `rune--Runtime-shared_state.md`, `rune--Runtime-subtree_capture.md`, `rune--Runtime-testing.md`
+**Runtime methods** (473) are split by topic into: `rune--Runtime-api.md`, `rune--Runtime-core.md`, `rune--Runtime-input.md`, `rune--Runtime-mod.md`, `rune--Runtime-paint.md`, `rune--Runtime-shared_state.md`, `rune--Runtime-subtree_capture.md`, `rune--Runtime-testing.md`
 
 ### struct SceneClock
 `rune::SceneClock`
@@ -1927,20 +1911,6 @@ standard cubic timing curves, and `7` for iOS's default keyboard deceleration cu
 - `KeyboardCurve::eval` `fn eval(self, x: f32) -> f32` — Evaluates eased progress in `[0.0, 1.0]` for normalized elapsed fraction `x`.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
-
-### enum OverflowKind
-`rune::OverflowKind`
-```rust
-pub enum OverflowKind {
-    Escape,  // A laid-out element extends horizontally past its parent's box by more than 1 pt.
-    UnwrappedText,  // An unwrapped, untruncated, unclamped text element's shaped width exceeds its content box by more than 1 pt.
-    UnbreakableWord,  // A wrapped text element (including multi-line editable fields) contains a line or unbreakable word wider than its content box by more than 1 pt.
-}
-```
-Category of horizontal layout overflow reported by
-`Runtime::overflow_warnings`.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
 ### enum PaintCommand
 `rune::PaintCommand`

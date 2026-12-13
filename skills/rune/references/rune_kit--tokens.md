@@ -35,7 +35,7 @@ pub struct ButtonMetrics {
     pub height: f32,
     pub padding_x: f32,  // Padding left and right of the label.
     pub radius: f32,
-    pub icon: f32,  // Square icon view-box size, in points.
+    pub icon: f32,
 }
 ```
 A push `Button`'s box at one size.
@@ -311,7 +311,7 @@ assert_eq!(btn.key_ref(), Some("toggle"));
 pub struct IconButtonMetrics {
     pub size: f32,  // Width and height of the square button, in points.
     pub radius: f32,
-    pub icon: f32,  // Square icon view-box size, in points.
+    pub icon: f32,  // Glyph size, in points.
 }
 ```
 A square `IconButton`'s box and glyph size at one size.
@@ -428,8 +428,6 @@ pub struct Kit {
 - `Kit::find_highlight` `fn find_highlight(&self, range: Range<usize>, current: bool) -> TextHighlight` — Builds a paint-only `TextHighlight` over UTF-8 byte `range` styled with this kit's standard (`current == false`) or active (`current == true`) find-match colours.
 - `Kit::hour_cycle` `fn hour_cycle(&self) -> HourCycle` — The default 12/24-hour clock cycle for time controls built with this kit (`TimeField`, `DateTimeField`, `TimeWheel`) when they do not set an explicit `.hour_cycle(...)`.
 - `Kit::with_hour_cycle` `fn with_hour_cycle(&self, cycle: HourCycle) -> Kit` — Returns a copy of this kit whose default clock cycle for time controls is `cycle`.
-- `Kit::fill_fields` `fn fill_fields(&self) -> bool` — Whether form controls whose built-in default width is 280 pt (`TextInput`, `TextArea`, `Select` with `SelectAppearance::Field`, and `Combobox`) fill their parent width when no explicit `.width(...)` is set on the control.
-- `Kit::with_fill_fields` `fn with_fill_fields(&self, fill: bool) -> Kit` — Returns a copy of this kit whose 280 pt-default form controls (`TextInput`, `TextArea`, `Select` with `SelectAppearance::Field`, and `Combobox`) default to filling their parent's width when `fill` is `true`.
 - `Kit::role_color` `fn role_color(&self, role: TextRole) -> Color` — Resolves `role` to its override in `Kit::roles` when set, or its default `Palette` token in `Kit::c` otherwise.
 - `Kit::interactive` `fn interactive(&self, e: El) -> El` — Gives `e` the kit's hover and press look: `c.hover` under the pointer, and `c.pressed` in its place while held, as the kit's own rows and buttons show them. `e` still needs a handler (or `.hit()`) to be hit.
 - `Kit::interactive_with` `fn interactive_with(&self, e: El, hover: Color, pressed: Color) -> El` — `Self::interactive` with other overlays, e.g. `c.contrast_hover` and `c.contrast_pressed` on a contrast fill. `pressed` replaces `hover` while held rather than stacking on it.

@@ -241,7 +241,6 @@ App-owned sortable list state (`SortableState::new()`), driven by an explicit st
 **SortableState methods**
 - `SortableState::auto_scroll_config` `fn auto_scroll_config(&self) -> &AutoScrollConfig` — Current auto-scroll configuration.
 - `SortableState::cancel_x_policy` `fn cancel_x_policy(&self) -> Option<SortableCancelXPolicy>` — Current horizontal cancel policy, if configured.
-- `SortableState::current_hit_policy` `fn current_hit_policy(&self) -> SortableHitPolicy` — Current vertical pointer hit-testing policy.
 - `SortableState::phase` `fn phase(&self) -> &SortablePhase` — Current state-machine phase.
 - `SortableState::is_active` `fn is_active(&self) -> bool` — Whether a pointer drag or keyboard lift is currently active.
 - `SortableState::is_held` `fn is_held(&self) -> bool` — Whether a pointer button is currently held (`Pressed` or `PointerDragging`).
@@ -261,8 +260,6 @@ App-owned sortable list state (`SortableState::new()`), driven by an explicit st
 - `SortableState::cancel_outside_x` `fn cancel_outside_x(self, max_dx: f32) -> Self` — Cancels a pointer drop while the pointer is farther than `max_dx` points horizontally from where the press began. Negative or non-finite values clamp to `0.0`.
 - `SortableState::cancel_outside_bounds_x` `fn cancel_outside_bounds_x(self, margin: f32) -> Self` — Cancels a pointer drop while the pointer's `x` coordinate lies outside `[left - margin, right + margin]` of the list or scroll viewport's visible horizontal bounds. Negative or non-finite values clamp to `0.0`.
 - `SortableState::cancel_outside_x_policy` `fn cancel_outside_x_policy(self, policy: Option<SortableCancelXPolicy>) -> Self` — Sets (or clears with `None`) the horizontal pointer-drag cancel policy. Negative or non-finite distances clamp to `0.0`.
-- `SortableState::hit_policy` `fn hit_policy(self, policy: SortableHitPolicy) -> Self` — Configures the vertical pointer hit-testing policy for resolving insertion gaps across items (default: `SortableHitPolicy::Midpoint`).
-- `SortableState::set_hit_policy` `fn set_hit_policy(&mut self, policy: SortableHitPolicy)` — Updates the vertical pointer hit-testing policy in place.
 - `SortableState::cancel` `fn cancel(&mut self) -> Effects<SortableEffect>` — Cancels any active pointer drag or keyboard lift.
 - `SortableState::step` `fn step(&mut self, event: SortableEvent, layout: &SortableLayout) -> Effects<SortableEffect>` — Advances the state machine by one event against the current measured `layout`, returning the effects the caller should carry out.
 
@@ -360,19 +357,6 @@ pub enum SortableEvent {
 Inputs fed into `SortableState::step`.
 
 **Implements:** `Clone`, `Debug`, `PartialEq`
-
-### enum SortableHitPolicy
-`rune_kit::SortableHitPolicy`
-```rust
-pub enum SortableHitPolicy {
-    Midpoint,  // Triggers once the pointer crosses each target item's vertical midpoint (`top + height * 0.5`).
-    EdgeBand(f32),  // Triggers once the pointer crosses `band` points (clamped to `0.0..=(height * 0.5)`) past the target item's approached edge: `top + clamped` when approaching from above, and `bottom - clamped` when approaching from below.
-}
-```
-Pointer vertical hit-testing policy controlling when an active pointer drag crosses from one
-insertion gap to the next across a target item.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `TrivialClone`
 
 ### enum SortableKeyboardMode
 `rune_kit::SortableKeyboardMode`
@@ -544,16 +528,7 @@ Stable element key for an item slot inside a `SortableList` keyed `list_key`.
 ```rust
 fn resolve_pointer_target(layout: &SortableLayout, from_group: Option<&str>, from_index: usize, pointer_y: f32) -> Option<SortableTarget>
 ```
-Resolves the active drop target from measured mixed-height item/header/body rects at `pointer_y`
-using `SortableHitPolicy::Midpoint`.
-
-### fn resolve_pointer_target_with_policy
-`rune_kit::sortable::resolve_pointer_target_with_policy`
-```rust
-fn resolve_pointer_target_with_policy(layout: &SortableLayout, from_group: Option<&str>, from_index: usize, pointer_y: f32, policy: SortableHitPolicy) -> Option<SortableTarget>
-```
-Resolves the active drop target from measured mixed-height item/header/body rects at `pointer_y`
-under `policy`.
+Resolves the active drop target from measured mixed-height item/header/body rects at `pointer_y`.
 
 ### fn scroll_viewport_key
 `rune_kit::sortable::scroll_viewport_key`

@@ -58,38 +58,27 @@ pub struct MaterialParams {
 Optional per-element appearance overrides for
 `El::system_material_with`.
 
-Every field defaults to `None`, leaving the platform preset unchanged:
-- **macOS (`NSVisualEffectView`)**:
-  - `Self::macos_material`: override the `NSVisualEffectMaterial` preset (for example
-    `MacVisualEffectMaterial::HudWindow` or `MacVisualEffectMaterial::FullScreenUi`).
-  - `Self::fade_x` and `Self::fade_y`: linearly fade the native material's opacity across
-    X (left to right) and/or Y (top to bottom) via a 16-bit `maskImage` while preserving the
-    view's corner radius and continuous corner curve.
-- **Windows 11 (`windows-system-material`)**:
-  - `Self::tint`: optional RGB tint colour (alpha ignored); unset keeps the active
-    `(SystemMaterial, dark)` WinUI 3 light/dark theme colour automatically.
-  - `Self::tint_opacity`: Color/Tint blend pass opacity (`0.0..=1.0`).
-  - `Self::luminosity_opacity`: Luminosity blend pass opacity (`0.0..=1.0`).
-  - `Self::saturation`: backdrop colour saturation multiplier (`0.0` = monochrome, `1.0` =
-    unchanged, `> 1.0` = saturation boost such as `1.5`–`1.8`, clamped to `0.0..=4.0`).
+Every field defaults to `None`, leaving the platform preset unchanged. On Windows 11
+(`windows-system-material`), these tune the Acrylic `CompositionEffectBrush` recipe:
+- `Self::tint`: optional RGB tint colour (alpha ignored); unset keeps the active
+  `(SystemMaterial, dark)` WinUI 3 light/dark theme colour automatically.
+- `Self::tint_opacity`: Color/Tint blend pass opacity (`0.0..=1.0`).
+- `Self::luminosity_opacity`: Luminosity blend pass opacity (`0.0..=1.0`).
+- `Self::saturation`: backdrop colour saturation multiplier (`0.0` = monochrome, `1.0` =
+  unchanged, `> 1.0` = saturation boost such as `1.5`–`1.8`, clamped to `0.0..=4.0`).
 
-Platforms (or macOS Liquid Glass `NSGlassEffectView`) that cannot honour a field ignore it.
+Platforms that cannot honour a field ignore it.
 
 ```rust
-use rune::{Color, MacVisualEffectMaterial, MaterialParams};
+use rune::{Color, MaterialParams};
 
 const GLASS_LOOK: MaterialParams = MaterialParams::new()
     .luminosity_opacity(0.70)
     .tint_opacity(0.08)
-    .saturation(1.6)
-    .macos_material(MacVisualEffectMaterial::HudWindow)
-    .fade_x(1.0, 0.0);
+    .saturation(1.6);
 assert_eq!(GLASS_LOOK.get_luminosity_opacity(), Some(0.70));
 assert_eq!(GLASS_LOOK.get_tint_opacity(), Some(0.08));
 assert_eq!(GLASS_LOOK.get_saturation(), Some(1.6));
-assert_eq!(GLASS_LOOK.get_macos_material(), Some(MacVisualEffectMaterial::HudWindow));
-assert_eq!(GLASS_LOOK.get_fade_x(), Some((1.0, 0.0)));
-assert_eq!(GLASS_LOOK.get_fade_y(), None);
 assert_eq!(GLASS_LOOK.get_tint(), None);
 
 let tinted = GLASS_LOOK.tint(Color { r: 0.1, g: 0.2, b: 0.4, a: 1.0 });
@@ -97,55 +86,17 @@ assert!(tinted.get_tint().is_some());
 ```
 
 **MaterialParams methods**
-- `MaterialParams::new` `const fn new() -> Self` — Empty overrides: keep every platform preset's default material, mask, tint, luminosity, and saturation.
+- `MaterialParams::new` `const fn new() -> Self` — Empty overrides: keep every platform preset's default tint, luminosity, and saturation.
 - `MaterialParams::tint` `const fn tint(self, color: Color) -> Self` — Override the material's RGB tint colour (alpha is ignored; control blend strengths with `Self::tint_opacity` and `Self::luminosity_opacity`). Leaving this unset keeps each `SystemMaterial` preset's light/dark theme colour automatically.
 - `MaterialParams::tint_opacity` `const fn tint_opacity(self, opacity: f32) -> Self` — Override the Color/Tint blend pass opacity (`0.0..=1.0`; non-finite clears the override).
 - `MaterialParams::luminosity_opacity` `const fn luminosity_opacity(self, opacity: f32) -> Self` — Override the Luminosity blend pass opacity (`0.0..=1.0`; non-finite clears the override).
 - `MaterialParams::saturation` `const fn saturation(self, saturation: f32) -> Self` — Adjust backdrop colour saturation (`0.0` = monochrome, `1.0` = unchanged backdrop, `> 1.0` = over-saturated boost such as `1.5`–`1.8`, clamped to `0.0..=4.0`; non-finite clears the override).
-- `MaterialParams::macos_material` `const fn macos_material(self, material: MacVisualEffectMaterial) -> Self` — Override the macOS `NSVisualEffectMaterial` preset for `NSVisualEffectView`-backed elements. Ignored on `NSGlassEffectView` and non-macOS platforms.
-- `MaterialParams::fade_x` `const fn fade_x(self, left: f32, right: f32) -> Self` — Linearly fade the material's opacity across X from `left` to `right` (`0.0..=1.0`).
-- `MaterialParams::fade_y` `const fn fade_y(self, top: f32, bottom: f32) -> Self` — Linearly fade the material's opacity across Y from `top` to `bottom` (`0.0..=1.0`).
 - `MaterialParams::get_tint` `const fn get_tint(&self) -> Option<Color>` — Configured RGB tint colour override, or `None` to keep the platform preset's theme colour.
 - `MaterialParams::get_tint_opacity` `const fn get_tint_opacity(&self) -> Option<f32>` — Configured Color/Tint opacity override in `0.0..=1.0`, or `None` for the preset default.
 - `MaterialParams::get_luminosity_opacity` `const fn get_luminosity_opacity(&self) -> Option<f32>` — Configured Luminosity opacity override in `0.0..=1.0`, or `None` for the preset default.
 - `MaterialParams::get_saturation` `const fn get_saturation(&self) -> Option<f32>` — Configured backdrop saturation multiplier in `0.0..=4.0`, or `None` for unchanged (`1.0`).
-- `MaterialParams::get_macos_material` `const fn get_macos_material(&self) -> Option<MacVisualEffectMaterial>` — Configured macOS `NSVisualEffectMaterial` override, or `None` for the preset default.
-- `MaterialParams::get_fade_x` `const fn get_fade_x(&self) -> Option<(f32, f32)>` — Configured horizontal opacity fade `(left, right)` in `0.0..=1.0`, or `None` when unmasked.
-- `MaterialParams::get_fade_y` `const fn get_fade_y(&self) -> Option<(f32, f32)>` — Configured vertical opacity fade `(top, bottom)` in `0.0..=1.0`, or `None` when unmasked.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `TrivialClone`
-
-### enum MacVisualEffectMaterial
-`rune::MacVisualEffectMaterial`
-```rust
-pub enum MacVisualEffectMaterial {
-    Titlebar,  // Material used by window titlebars (`NSVisualEffectMaterialTitlebar`).
-    Selection,  // Material used to indicate selection in table views and menus (`NSVisualEffectMaterialSelection`).
-    Menu,  // Material used by menus (`NSVisualEffectMaterialMenu`).
-    Popover,  // Material used in the background of popovers (`NSVisualEffectMaterialPopover`).
-    Sidebar,  // Material used in the background of window sidebars (`NSVisualEffectMaterialSidebar`).
-    HeaderView,  // Material used in inline header or footer views (`NSVisualEffectMaterialHeaderView`).
-    Sheet,  // Material used as the background of sheet windows (`NSVisualEffectMaterialSheet`).
-    WindowBackground,  // Material used by opaque window backgrounds (`NSVisualEffectMaterialWindowBackground`).
-    HudWindow,  // Material used as the background of HUD windows (`NSVisualEffectMaterialHUDWindow`).
-    FullScreenUi,  // Material used as the background of full-screen modal UI (`NSVisualEffectMaterialFullScreenUI`).
-    ToolTip,  // Material used as the background of tooltips (`NSVisualEffectMaterialToolTip`).
-    ContentBackground,  // Material used as the background of content views (`NSVisualEffectMaterialContentBackground`).
-    UnderWindowBackground,  // Material used under window backgrounds (`NSVisualEffectMaterialUnderWindowBackground`).
-    UnderPageBackground,  // Material used behind document pages (`NSVisualEffectMaterialUnderPageBackground`).
-}
-```
-Modern semantic AppKit `NSVisualEffectMaterial` presets selectable per element via
-`MaterialParams::macos_material`.
-
-Applies on macOS whenever an element is backed by `NSVisualEffectView` (`SystemMaterial::Popover`,
-`SystemMaterial::Sidebar`, or `SystemMaterial::Glass` in legacy mode / before macOS 26).
-Ignored on `NSGlassEffectView` (Liquid Glass) and on non-macOS platforms.
-
-**MacVisualEffectMaterial methods**
-- `MacVisualEffectMaterial::to_raw` `const fn to_raw(self) -> isize` — Raw AppKit `NSVisualEffectMaterial` (`NSInteger`) enum code.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
 ### enum SystemMaterial
 `rune::SystemMaterial`

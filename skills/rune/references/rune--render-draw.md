@@ -25,7 +25,6 @@ pub struct CompactGlyphRun {
     pub style_block: u32,  // Style uniform block index (`0..style_blocks`) for dynamic offset binding.
     pub page: u32,  // Expected glyph atlas page (`0` for page 0, `page + 1` for overflow page `page`).
     pub is_lcd: bool,  // `true` for 3-texel dual-source subpixel LCD atlas runs (`glyph_compact_lcd.wgsl`); `false` for 1-texel gray atlas runs (`glyph_compact.wgsl`).
-    pub unfaded: bool,  // `true` iff every glyph in the run has `fade == [0; 4]`, allowing the standalone SIMD32 `glyph_compact*_unfaded.wgsl` pipeline without `clip_alpha_stops`.
 }
 ```
 One contiguous root-level eligible gray or LCD atlas glyph run backed by the `24 B` compact

@@ -805,9 +805,9 @@ configured builder value without a rebuild, matching `RUNE_GPU_BACKEND`:
   Vulkan, painting degradable `NeedsGpu` features without their GPU-only modifier. Under
   `CpuFirst::Off` or a pinned `WGPU_ADAPTER_NAME`, a transparent window returns the GPU
   startup error without falling back to the CPU renderer.
-- **Web (`wasm32`)**: applies to full-window apps, and `CpuFirst::Only` (including
-  `globalThis.RUNE_CPU_FIRST = "only"`) also applies to inline `App::canvas_id` canvases and
-  web islands (`WebIsland`, `rune::web::mount_island`). On full-window pages under
+- **Web (`wasm32`)**: applies to full-window apps (`App::web_document` and inline
+  `App::canvas_id` pages always start on the GPU). Under `CpuFirst::Auto`, software/fallback
+  WebGPU and WebGL2 adapters (`DeviceType::Cpu` / `isFallbackAdapter`, SwiftShader, `llvmpipe`)
 …(cut; full text: the item's doc comment in the Rune checkout)
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`

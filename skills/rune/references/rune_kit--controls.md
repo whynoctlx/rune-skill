@@ -23,8 +23,6 @@ A text button: `Button::new("Save").variant(ButtonVariant::Contrast).build(&kit)
 - `Button::pressed` `fn pressed(self, on: bool) -> Self` — A toggle, on or not (ARIA `aria-pressed`): ghost variants hold the pressed fill while on, as an open menu's trigger does, and assistive technology reads it as pressed, never as expanded. For a tool that stays on, or a mode.
 - `Button::help` `fn help(self, text: impl Into<String>) -> Self` — Tooltip text shown after the hover delay (`El::help`), and the accessible description (or accessible label on an unlabelled `IconButton`).
 - `Button::shortcut` `fn shortcut(self, s: impl Into<String>) -> Self` — A shortcut hint appended to the button's tooltip (e.g. `"Lock  ⌘L"`), formatted like `MenuItem::shortcut`, and read by assistive technology. Accepts display strings (`"⌘L"`) or accelerator strings (`"cmd+l"`).
-- `Button::skin` `fn skin(self, skin: ButtonSkin) -> Self` — Replaces the button's variant colours (fill, hover/press overlays, sheen, shadows, inset ring, label/icon ink, and disabled opacity) with `skin` while keeping the kit's sizing, padding, corner radius, typography, focus ring, and state handling. Replaces any prior `Self::skin` or `Self::skin_with` override.
-- `Button::skin_with` `fn skin_with(self, f: impl FnOnce(ButtonSkin) -> ButtonSkin + 'static) -> Self` — Customizes the button's resolved variant `ButtonSkin` via `f` at build time while keeping the kit's sizing, padding, corner radius, typography, focus ring, and state handling. Replaces any prior `Self::skin` or `Self::skin_with` override.
 - `Button::on_press` `fn on_press<M>(self, handler: impl IntoPressHandler<M>) -> Self`
 - `Button::variant` `fn variant(self, v: ButtonVariant) -> Self`
 - `Button::icon` `fn icon(self, i: &'static Icon) -> Self`
@@ -54,37 +52,13 @@ pub struct ButtonSkin {
 ```
 Resolved surface tokens for a button variant: fill, sheen, shadows, ring, hover/press
 overlays, ink, icon colour and disabled layer opacity. Construct from a `ButtonVariant` via
-`ButtonSkin::for_variant` and pass to `Button::skin` or
-`IconButton::skin` (or customize a variant's skin in place with
-`Button::skin_with` /
-`IconButton::skin_with`), or apply to any custom element via
-`ButtonSkin::paint`.
-
-```rust
-let skin = ButtonSkin::for_variant(&k, ButtonVariant::Contrast)
-    .fill(Color { r: 0.14, g: 0.56, b: 0.30, a: 1.0 })
-    .ink(Color::WHITE)
-    .icon(Color::WHITE);
-let _btn = Button::new("Accept")
-    .control_size(ControlSize::Regular)
-    .skin(skin)
-    .build(&k);
-```
+`ButtonSkin::for_variant` and apply to any custom element via `ButtonSkin::paint`.
 
 **ButtonSkin methods**
 - `ButtonSkin::for_variant` `fn for_variant(k: &Kit, variant: ButtonVariant) -> ButtonSkin` — Resolves the kit's surface tokens for `variant`.
-- `ButtonSkin::fill` `fn fill(self, fill: Color) -> Self` — Sets the resting surface fill colour.
-- `ButtonSkin::sheen` `fn sheen(self, sheen: Option<[Color; 2]>) -> Self` — Sets the optional top-to-bottom sheen gradient overlay.
-- `ButtonSkin::shadows` `fn shadows(self, shadows: Vec<Shadow>) -> Self` — Sets the elevation box-shadow layers.
-- `ButtonSkin::ring` `fn ring(self, ring: Option<(f32, Color)>) -> Self` — Sets the optional inset ring `(width, color)`.
-- `ButtonSkin::hover` `fn hover(self, hover: Color) -> Self` — Sets the hover overlay colour.
-- `ButtonSkin::pressed` `fn pressed(self, pressed: Color) -> Self` — Sets the pressed overlay colour.
-- `ButtonSkin::ink` `fn ink(self, ink: Color) -> Self` — Sets the label text colour.
-- `ButtonSkin::icon` `fn icon(self, icon: Color) -> Self` — Sets the icon and slot colour.
-- `ButtonSkin::disabled_opacity` `fn disabled_opacity(self, disabled_opacity: f32) -> Self` — Sets the layer opacity applied when disabled.
 - `ButtonSkin::paint` `fn paint(&self, k: &Kit, e: El, state: State, interactive: bool) -> El` — Paints this button skin onto `e` for `state`. `State::Rest` leaves live hover/press overlays to the runtime when `interactive` is true.
 
-**Implements:** `Clone`, `Debug`, `PartialEq`
+**Implements:** `Clone`, `Debug`
 
 ### struct Checkbox
 `rune_kit::Checkbox`
@@ -97,7 +71,7 @@ pub struct Checkbox {
 **Checkbox methods**
 - `Checkbox::new` `fn new(checked: bool) -> Checkbox`
 - `Checkbox::label` `fn label(self, l: impl Into<String>) -> Self`
-- `Checkbox::hide_label` `fn hide_label(self) -> Self` — The visible label stays for accessibility only.
+- `Checkbox::hide_label` `fn hide_label(self) -> Self`
 - `Checkbox::description` `fn description(self, d: impl Into<String>) -> Self`
 - `Checkbox::indeterminate` `fn indeterminate(self, on: bool) -> Self`
 - `Checkbox::icon` `fn icon(self, i: &'static Icon) -> Self` — Replace the check mark (the web's `icon` prop), drawn at 14 points.
@@ -630,8 +604,6 @@ Per-`ControlSize` square dimensions, corner radii, and glyph sizes default to
 - `IconButton::pressed` `fn pressed(self, on: bool) -> Self` — A toggle, on or not (ARIA `aria-pressed`): ghost variants hold the pressed fill while on, as an open menu's trigger does, and assistive technology reads it as pressed, never as expanded. For a tool that stays on, or a mode.
 - `IconButton::help` `fn help(self, text: impl Into<String>) -> Self` — Tooltip text shown after the hover delay (`El::help`), and the accessible description (or accessible label on an unlabelled `IconButton`).
 - `IconButton::shortcut` `fn shortcut(self, s: impl Into<String>) -> Self` — A shortcut hint appended to the button's tooltip (e.g. `"Lock  ⌘L"`), formatted like `MenuItem::shortcut`, and read by assistive technology. Accepts display strings (`"⌘L"`) or accelerator strings (`"cmd+l"`).
-- `IconButton::skin` `fn skin(self, skin: ButtonSkin) -> Self` — Replaces the button's variant colours (fill, hover/press overlays, sheen, shadows, inset ring, label/icon ink, and disabled opacity) with `skin` while keeping the kit's sizing, padding, corner radius, typography, focus ring, and state handling. Replaces any prior `Self::skin` or `Self::skin_with` override.
-- `IconButton::skin_with` `fn skin_with(self, f: impl FnOnce(ButtonSkin) -> ButtonSkin + 'static) -> Self` — Customizes the button's resolved variant `ButtonSkin` via `f` at build time while keeping the kit's sizing, padding, corner radius, typography, focus ring, and state handling. Replaces any prior `Self::skin` or `Self::skin_with` override.
 - `IconButton::on_press` `fn on_press<M>(self, handler: impl IntoPressHandler<M>) -> Self`
 - `IconButton::variant` `fn variant(self, v: IconButtonVariant) -> Self`
 - `IconButton::label` `fn label(self, l: impl Into<String>) -> Self` — The accessible name (the web's `aria-label`): what the button does, as "Close" or "Add file". An icon says nothing to a screen reader, so give every icon button one, here or through `Self::help`.
@@ -1019,10 +991,8 @@ pub struct TextArea {
 }
 ```
 A multi-line field (`Textarea`): 80 points tall at least, 13/1.35 type, 8 points of padding
-(or the kit's own type and padding, `Kit::metrics.text_area`). Breaks long unbroken tokens
-inside words by default (`El::wrap_anywhere`) while wrapping
-ordinary prose at spaces. Wrap in `crate::Field` with `.width(None)` or
-`Kit::with_fill_fields` for a visible label and wrapped help text.
+(or the kit's own type and padding, `Kit::metrics.text_area`).
+Wrap in `crate::Field` with `.width(None)` for a visible label and wrapped help text.
 
 Multi-line layout does not imply newline insertion on Return: by default plain Return submits
 (chat-composer semantics). Document and code editors should set
@@ -1045,7 +1015,7 @@ TextArea::new(&s.body)
 - `TextArea::return_inserts_newline` `fn return_inserts_newline(self, on: bool) -> Self` — Insert a newline on plain `Return` instead of submitting, and submit on the platform's primary shortcut modifier plus `Return` (`⌘Return` on macOS/iOS, `Ctrl+Return` elsewhere) (`El::return_inserts_newline`). Active IME compositions still reserve `Return` to commit composition. Off by default (`false`, chat-composer semantics).
 - `TextArea::label` `fn label(self, l: impl Into<String>) -> Self` — The accessible name, as `TextInput::label`.
 - `TextArea::description` `fn description(self, description: impl Into<String>) -> Self` — Help or a validation error for the inner editor, separate from its name, as `TextInput::description`. Accessibility-only (not drawn).
-- `TextArea::width` `fn width(self, w: Option<f32>) -> Self` — Width in points (default 280, or full parent width when `Kit::fill_fields` is `true`); `None` always fills the parent.
+- `TextArea::width` `fn width(self, w: Option<f32>) -> Self`
 - `TextArea::rows` `fn rows(self, r: usize) -> Self`
 - `TextArea::max_height` `fn max_height(self, h: f32) -> Self` — Cap the field's height and scroll overflowing text. With `TextArea::auto_grow`, also stop growing at this many points of text.
 - `TextArea::plain` `fn plain(self) -> Self` — A borderless multi-line field for sitting inside a custom container, such as a chat composer: no fill, sheen, shadow, border, hover tint or focus outline, so the surrounding container draws the box. Focus shows as the caret and selection (in a forced-colors theme, the focus outline still draws), an invalid field shows as red text, and a disabled field dims. Inner 8-point padding, `width`, `rows`, `auto_grow`, `max_height`, `trailing`, `scroll_bar` and press-anywhere focus all keep working.
@@ -1053,7 +1023,7 @@ TextArea::new(&s.body)
 - `TextArea::scroll_bar` `fn scroll_bar(self, on: bool) -> Self` — Draws a kit scroll bar on the field's internal scroll viewport using `ScrollBarStyle::from_kit` when `on` is true, following `rune::system_scroll_bars`. Applies when `Self::auto_grow` or `Self::max_height` creates an internal scroll viewport; otherwise a no-op. Off by default.
 - `TextArea::scroll_bar_styled` `fn scroll_bar_styled(self, style: ScrollBarStyle) -> Self` — Draws a scroll bar on the field's internal scroll viewport in `style`, following `rune::system_scroll_bars`. Applies when `Self::auto_grow` or `Self::max_height` creates an internal scroll viewport; otherwise a no-op.
 - `TextArea::stick_bottom` `fn stick_bottom(self, on: bool) -> Self` — Keep the internal scroll viewport pinned to its bottom while at the end as lines grow or are pasted (`ScrollSpec { stick_bottom: on }`, off by default). Scrolling up detaches and preserves the scroll position until the user returns to the bottom. Applies when `Self::auto_grow` or `Self::max_height` creates an internal scroll viewport; otherwise a no-op.
-- `TextArea::wrap_anywhere` `fn wrap_anywhere(self) -> Self` — Kept for source compatibility: `TextArea` enables `El::wrap_anywhere` by default so long unbroken tokens wrap inside the field instead of overflowing its border, while ordinary prose still breaks at spaces.
+- `TextArea::wrap_anywhere` `fn wrap_anywhere(self) -> Self` — See `El::wrap_anywhere`.
 - `TextArea::placeholder` `fn placeholder(self, p: impl Into<String>) -> Self`
 - `TextArea::on_edit` `fn on_edit<S: 'static>(self, f: impl Fn(&'a mut S) -> &'a mut TextEdit + 'static) -> Self`
 - `TextArea::on_edit_opt` `fn on_edit_opt<S: 'static>(self, f: impl Fn(&'a mut S) -> Option<&'a mut TextEdit> + 'static) -> Self` — Fallible `Self::on_edit` (`El::on_edit_opt`): returning `None` drops events and focus sync for this field when its `TextEdit` is gone.
@@ -1222,7 +1192,7 @@ name the editor itself for assistive technology.
 - `TextInput::description` `fn description(self, description: impl Into<String>) -> Self` — Help or a validation error for the inner editor, separate from its name. Accessibility-only (not drawn); use `crate::Field::prefix` / `crate::Field::suffix` for visible wrapped help text.
 - `TextInput::text_style` `fn text_style(self, style: TextStyle) -> Self` — The text's type, in place of `ui_compact` (13 / 16): typed text, placeholder, caret and selection all follow it. Unless `Self::height` sets one, the box grows to fit, to the style's line height plus 12 points if that's taller than 28 (32 with `Self::large`), e.g. `.text_style(TextStyle::new(17.0, 400.0).lh(24.0)).height(56.0)` for a launcher field.
 - `TextInput::height` `fn height(self, points: f32) -> Self` — The box's height in points, in place of 28 (32 with `Self::large`) or the fit to `Self::text_style`. Clamped to at least the text style's line height.
-- `TextInput::width` `fn width(self, w: Option<f32>) -> Self` — Width in points (default 280, or full parent width when `Kit::fill_fields` is `true`); `None` always fills the parent.
+- `TextInput::width` `fn width(self, w: Option<f32>) -> Self` — Width in points (default 280); `None` fills the parent.
 - `TextInput::leading_icon` `fn leading_icon(self, i: &'static Icon) -> Self` — Leading static vector icon before the editor. Replaces any prior `Self::leading` element.
 - `TextInput::leading_icon_size` `fn leading_icon_size(self, points: f32) -> Self` — The leading icon's side in points (default 16 at the kit's `Kit::text_scale`). The icon stays vertically centred in the box and the text's start moves with it. Applies to `Self::leading_icon`.
 - `TextInput::leading` `fn leading(self, e: El) -> Self` — Leading accessory element before the editor (e.g. a text prefix such as `"1:"` or a custom icon), matching `Self::trailing`. Replaces any prior `Self::leading_icon`.

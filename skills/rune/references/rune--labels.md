@@ -51,7 +51,6 @@ pub enum Label<'a> {
     NeedsAttention,  // A needs-attention status in a tab strip or sidebar row (English: `"Needs attention"`).
     Unread,  // An unread status in a tab strip or sidebar row (English: `"Unread"`).
     Failed,  // A failed status in a tab strip (English: `"Failed"`).
-    Saved,  // A saved status in a tab strip (English: `"Saved"`).
     Loading,  // An indeterminate spinner or loader (English: `"Loading"`).
     Search(Option<&'a str>),  // A search field's placeholder or accessible name, optionally naming what it searches (English: `"Search"` for `None`, `"Search {name}"` for `Some(name)`).
     ZoomIn,  // A zoom-in control (English: `"Zoom in"`).

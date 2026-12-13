@@ -667,7 +667,7 @@ pub struct El {
 An element: layout, paint, children and handlers. Hot fields sit inline in 160 bytes on
 64-bit; cold metadata and cached `memo` subtrees share `cold`.
 
-**El methods** (1113) are split by topic into: `rune--El-a11y.md`, `rune--El-anchor.md`, `rune--El-backdrop.md`, `rune--El-builders.md`, `rune--El-canvas_input.md`, `rune--El-child_exit.md`, `rune--El-core.md`, `rune--El-data.md`, `rune--El-direction.md`, `rune--El-drop.md`, `rune--El-effect.md`, `rune--El-enter_delay.md`, `rune--El-focus.md`, `rune--El-grid.md`, `rune--El-growth.md`, `rune--El-handlers.md`, `rune--El-help.md`, `rune--El-highlight_texts.md`, `rune--El-input.md`, `rune--El-isolates.md`, `rune--El-items.md`, `rune--El-layout.md`, `rune--El-layout_watch.md`, `rune--El-live_colors.md`, `rune--El-mod.md`, `rune--El-motion.md`, `rune--El-paragraphs.md`, `rune--El-physical_input.md`, `rune--El-pills.md`, `rune--El-pixel_snap.md`, `rune--El-portal.md`, `rune--El-retained.md`, `rune--El-ride_trailing.md`, `rune--El-scroll.md`, `rune--El-selection.md`, `rune--El-selection_scope.md`, `rune--El-shader.md`, `rune--El-sticky.md`, `rune--El-text.md`, `rune--El-text_spec.md`, `rune--El-virtual_rows.md`, `rune--El-visuals.md`
+**El methods** (1105) are split by topic into: `rune--El-a11y.md`, `rune--El-anchor.md`, `rune--El-backdrop.md`, `rune--El-builders.md`, `rune--El-canvas_input.md`, `rune--El-child_exit.md`, `rune--El-core.md`, `rune--El-data.md`, `rune--El-direction.md`, `rune--El-drop.md`, `rune--El-effect.md`, `rune--El-enter_delay.md`, `rune--El-focus.md`, `rune--El-grid.md`, `rune--El-growth.md`, `rune--El-handlers.md`, `rune--El-help.md`, `rune--El-highlight_texts.md`, `rune--El-input.md`, `rune--El-isolates.md`, `rune--El-items.md`, `rune--El-layout.md`, `rune--El-layout_watch.md`, `rune--El-live_colors.md`, `rune--El-mod.md`, `rune--El-motion.md`, `rune--El-paragraphs.md`, `rune--El-physical_input.md`, `rune--El-pills.md`, `rune--El-pixel_snap.md`, `rune--El-portal.md`, `rune--El-retained.md`, `rune--El-ride_trailing.md`, `rune--El-scroll.md`, `rune--El-selection.md`, `rune--El-selection_scope.md`, `rune--El-shader.md`, `rune--El-sticky.md`, `rune--El-text.md`, `rune--El-text_spec.md`, `rune--El-virtual_rows.md`, `rune--El-visuals.md`
 
 **Implements:** `Clone`, `From<LazyView<'_, T, E>>`
 
@@ -1965,44 +1965,6 @@ Fits `El::on_selection_change_handler`.
 
 **Implements:** `Clone`, `Debug`
 
-### struct SelectionMenuBuildHandler
-`rune::SelectionMenuBuildHandler`
-```rust
-pub struct SelectionMenuBuildHandler(_);
-```
-Opaque, cheaply cloneable single-`Rc` builder with signature
-`(&S, &SelectionMenuContext, PopupMenu) -> PopupMenu`.
-
-Fits `El::selection_menu_handler`.
-
-**SelectionMenuBuildHandler methods**
-- `SelectionMenuBuildHandler::new` `fn new<S: 'static>(f: impl Fn(&S, &SelectionMenuContext, PopupMenu) -> PopupMenu + 'static) -> Self` — Creates a `SelectionMenuBuildHandler` that downcasts the active state to `&S`.
-- `SelectionMenuBuildHandler::any` `fn any(f: impl Fn(&SelectionMenuContext, PopupMenu) -> PopupMenu + 'static) -> Self` — Creates a state-independent `SelectionMenuBuildHandler` that works in any app.
-- `SelectionMenuBuildHandler::from_erased` `fn from_erased(f: impl Fn(StateRef<'_>, &SelectionMenuContext, PopupMenu) -> PopupMenu + 'static) -> Self` — Creates a `SelectionMenuBuildHandler` operating directly on read-only `StateRef`.
-- `SelectionMenuBuildHandler::call` `fn call(&self, state: StateRef<'_>, ctx: &SelectionMenuContext, menu: PopupMenu) -> PopupMenu` — Invokes this handler using an active `StateRef` (for composing synthesized handlers).
-- `SelectionMenuBuildHandler::ptr_eq` `fn ptr_eq(&self, other: &Self) -> bool` — Returns `true` when `self` and `other` share the same underlying `Rc` allocation.
-
-**Implements:** `Clone`, `Debug`
-
-### struct SelectionMenuPickHandler
-`rune::SelectionMenuPickHandler`
-```rust
-pub struct SelectionMenuPickHandler(_);
-```
-Opaque, cheaply cloneable single-`Rc` pick handler with signature
-`(&mut S, &str, &SelectionMenuContext, &mut Tx)`.
-
-Fits `El::selection_menu_handler`.
-
-**SelectionMenuPickHandler methods**
-- `SelectionMenuPickHandler::new` `fn new<S: 'static>(f: impl Fn(&mut S, &str, &SelectionMenuContext, &mut Tx) + 'static) -> Self` — Creates a `SelectionMenuPickHandler` that downcasts the active state to `&mut S`.
-- `SelectionMenuPickHandler::any` `fn any(f: impl Fn(&str, &SelectionMenuContext, &mut Tx) + 'static) -> Self` — Creates a state-independent `SelectionMenuPickHandler` that works in any app.
-- `SelectionMenuPickHandler::from_erased` `fn from_erased(f: impl Fn(StateAccess<'_>, &str, &SelectionMenuContext, &mut Tx) + 'static) -> Self` — Creates a `SelectionMenuPickHandler` operating directly on `StateAccess`.
-- `SelectionMenuPickHandler::call` `fn call(&self, state: StateAccess<'_>, id: &str, ctx: &SelectionMenuContext, tx: &mut Tx)` — Invokes this handler using an active `StateAccess` (for composing synthesized handlers).
-- `SelectionMenuPickHandler::ptr_eq` `fn ptr_eq(&self, other: &Self) -> bool` — Returns `true` when `self` and `other` share the same underlying `Rc` allocation.
-
-**Implements:** `Clone`, `Debug`
-
 ### struct SelectionStyle
 `rune::SelectionStyle`
 ```rust
@@ -2352,7 +2314,7 @@ pub struct Tx {
 ```
 What a handler may say about the commit it causes.
 
-**Tx methods** (332) are split by topic into: `rune--Tx-after_presented.md`, `rune--Tx-canvas_input.md`, `rune--Tx-capture.md`, `rune--Tx-core.md`, `rune--Tx-drop.md`, `rune--Tx-mod.md`, `rune--Tx-motion.md`, `rune--Tx-open.md`, `rune--Tx-photos.md`, `rune--Tx-request.md`, `rune--Tx-tx.md`
+**Tx methods** (326) are split by topic into: `rune--Tx-after_presented.md`, `rune--Tx-canvas_input.md`, `rune--Tx-capture.md`, `rune--Tx-core.md`, `rune--Tx-drop.md`, `rune--Tx-mod.md`, `rune--Tx-motion.md`, `rune--Tx-open.md`, `rune--Tx-photos.md`, `rune--Tx-request.md`, `rune--Tx-tx.md`
 
 **Implements:** `Clone`, `Debug`, `Default`
 

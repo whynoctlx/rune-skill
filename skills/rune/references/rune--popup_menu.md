@@ -195,27 +195,6 @@ assert_eq!(menu.menu_style(), Some(&style));
 
 **Implements:** `Clone`, `Debug`, `Default`, `PartialEq`
 
-### struct SelectionMenuContext
-`rune::SelectionMenuContext`
-```rust
-pub struct SelectionMenuContext {
-    /* private fields */
-}
-```
-Context handed to `El::selection_menu` when Rune builds or
-resolves a selectable-text, link, or image context menu.
-
-**SelectionMenuContext methods**
-- `SelectionMenuContext::point` `fn point(&self) -> PointerPress` — Where the menu was opened, in logical view points.
-- `SelectionMenuContext::text` `fn text(&self) -> &str` — Selected copy text (honoring `El::selection_copy` and `El::virtual_document_copy`), or `""` when nothing is selected.
-- `SelectionMenuContext::selection` `fn selection(&self) -> Option<&TextSelection>` — Structured text selection when non-empty, or `None` when nothing is selected.
-- `SelectionMenuContext::anchor_rect` `fn anchor_rect(&self) -> [f32; 4]` — Visible clipped selection bounding rectangle `[x, y, w, h]` in logical view points, falling back to `[point.x, point.y, 0.0, 0.0]` when no selection range is visible.
-- `SelectionMenuContext::target_key` `fn target_key(&self) -> Option<&str>` — The target element's key (`El::key`), if one was set.
-- `SelectionMenuContext::target_path` `fn target_path(&self) -> &str` — The target element's full tree path.
-- `SelectionMenuContext::link_url` `fn link_url(&self) -> Option<&str>` — Resolved URL of the link under the gesture when opening a link or linked-image menu.
-
-**Implements:** `Clone`, `Debug`, `From<&SelectionMenuContext>`, `PartialEq`
-
 ### enum PopupAnchor
 `rune::PopupAnchor`
 ```rust
@@ -227,7 +206,7 @@ pub enum PopupAnchor {
 Where a menu opens: over an element (by key, or a key path like `row-3/more`), or at a
 point in window points, such as a context menu's `PointerPress`.
 
-**Implements:** `Clone`, `Debug`, `From<&String>`, `From<&str>`, `From<(f32, f32)>`, `From<PointerPress>`, `From<PopupAnchor>`, `From<String>`, `PartialEq`
+**Implements:** `Clone`, `Debug`, `From<&String>`, `From<&str>`, `From<(f32, f32)>`, `From<PointerPress>`, `From<String>`, `PartialEq`
 
 ### enum PopupEntry
 `rune::PopupEntry`

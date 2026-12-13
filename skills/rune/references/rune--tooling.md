@@ -895,11 +895,11 @@ fn process_age() -> Option<Duration>
 ```
 How long this process has run, from the system's record of its start: with `marks`,
 what places a launch's steps from the process's start, the time before `main` included. On
-Linux and macOS, if the process was replaced in place by `execve` after its launcher ran for at
-least 50 ms (such as `cargo run` compiling first or a shell wrapper before `exec`), counts from
-when this executable image loaded before `main` instead of the inherited `fork()` time. In a
-browser, how long the page has existed, from the start of its navigation: the time spent
-fetching and compiling the module included.
+Linux, if the process was replaced in place by `execve` after its launcher ran for at least
+50 ms (such as `cargo run` compiling first), counts from when this executable image loaded
+before `main` instead of the inherited `fork()` time. In a browser, how long the page has
+existed, from the start of its navigation: the time spent fetching and compiling the module
+included.
 
 ### fn run
 `rune::run`
@@ -1048,6 +1048,15 @@ fn try_run_windows_with_report<I: IntoIterator<Item: Into<AnyWindowSpec>>>(optio
 ran headlessly and published one (`None` for windowed runs, `--help`, `--html`, or `--list-*`).
 Keeps `headless_run` scoped to the call and restores the previous slot on return or unwind.
 
+### fn without_relaunch_drops
+`rune::without_relaunch_drops`
+```rust
+fn without_relaunch_drops(args: Vec<OsString>) -> Vec<OsString>
+```
+`args` without each `RELAUNCH_DROPS` flag and its value, given as `--flag VALUE` or
+`--flag=VALUE`, wherever it stands (a bare `--` ends nothing, as Rune's parser reads it). Every
+other argument stays, byte for byte and in order.
+
 ### const DEFAULT_SHUTTER_ANGLE
 `rune::tooling::DEFAULT_SHUTTER_ANGLE`
 ```rust
@@ -1061,4 +1070,15 @@ Default film-style shutter angle in degrees (`180°`, half the frame interval).
 const MAX_SHUTTER_SAMPLES: u32;
 ```
 Maximum number of temporal subframes per captured frame for `--shutter` / `Shutter`.
+
+### const RELAUNCH_DROPS
+`rune::RELAUNCH_DROPS`
+```rust
+const RELAUNCH_DROPS: &[&str];
+```
+The flags an app started again never carries over, each with its value (the next argument, or
+after `=`): they drive input or act for the person, so a relaunch (`Tx::relaunch`, an updater's
+restart) takes the real pointer and keys instead of repeating them. Flags that isolate a run
+(`--harness-writes`, `--dirs-root`) or trace it stay. A program that restarts the app itself
+strips them with `without_relaunch_drops` rather than keeping its own list.
 

@@ -74,44 +74,6 @@ takes no ordinary pointer hits (`a11y_hidden`).
 - `DockDropPreview::radius` `fn radius(self, points: f32) -> Self` — Overrides the corner radius in logical points (default `kit.radius.md`).
 - `DockDropPreview::build` `fn build(self, k: &Kit) -> El` — Builds the non-hit-tested preview overlay element using semantic tokens from `k`.
 
-### struct MasterDetail
-`rune_kit::MasterDetail`
-```rust
-pub struct MasterDetail {
-    /* private fields */
-}
-```
-A responsive master/detail container (for example a settings list beside a detail form).
-
-When the container's measured width is at least `master_width + gap + detail_min_width`,
-`master` sits beside `detail` in a `row()` (`master` at `master_width`, `detail` growing to
-fill the rest). Below that breakpoint, both panes stack vertically in a `col()` at full
-container width with an optional `Self::stacked_master_max_height` cap on the master list.
-
-Both orientations keep identical container and slot keys (`{key}-master` and `{key}-detail`),
-so focus, list selection, text edits, and scroll offsets survive crossing the breakpoint.
-Give each `MasterDetail` on the same screen its own `Self::key` so layout measurement scopes
-to that container.
-
-```rust
-let _screen = MasterDetail::new(col().key("servers-list"), col().key("server-form"))
-    .key("servers-settings")
-    .master_width(240.0)
-    .detail_min_width(340.0)
-    .gap(16.0)
-    .stacked_master_max_height(220.0)
-    .build(&kit);
-```
-
-**MasterDetail methods**
-- `MasterDetail::new` `fn new(master: El, detail: El) -> MasterDetail` — Creates a responsive master/detail container with `master` (default `240.0` pt wide when side by side), `detail` (default `340.0` pt minimum width before stacking), and `16.0` pt gap between them.
-- `MasterDetail::key` `fn key(self, key: impl Into<String>) -> Self` — Sets the container's key (default `"master-detail"`) and derives the preserved slot keys `"{key}-master"` and `"{key}-detail"`. Blank strings keep the default.
-- `MasterDetail::master_width` `fn master_width(self, points: f32) -> Self` — Width in points for the master pane when laid out side by side (default `240.0`). Non-finite values keep the default; negative values clamp to `0.0`.
-- `MasterDetail::detail_min_width` `fn detail_min_width(self, points: f32) -> Self` — Minimum width in points required for the detail pane before stacking vertically (default `340.0`). Non-finite values keep the default; negative values clamp to `0.0`.
-- `MasterDetail::gap` `fn gap(self, points: f32) -> Self` — Gap in points between the master and detail panes in both horizontal and stacked layouts (default `16.0`). Non-finite values keep the default; negative values clamp to `0.0`.
-- `MasterDetail::stacked_master_max_height` `fn stacked_master_max_height(self, points: f32) -> Self` — Optional maximum height in points for the master pane while stacked vertically. Ignored in side-by-side layout. Non-finite or non-positive values clear the cap.
-- `MasterDetail::build` `fn build(self, _k: &Kit) -> El` — Builds the responsive master/detail element.
-
 ### struct NavigationPage
 `rune_kit::NavigationPage`
 ```rust
@@ -243,7 +205,7 @@ Widths are whole points within the pane's range.
 - `PaneState::set_width` `fn set_width(&mut self, width: f32)` — Clamps to the range and rounds to a whole point. Doesn't open the pane.
 - `PaneState::set_open` `fn set_open(&mut self, open: bool)` — Opening a peeking sidebar docks it where it floats; closing ends any peek.
 - `PaneState::toggle` `fn toggle(&mut self)`
-- `PaneState::is_peeking` `fn is_peeking(&self) -> bool` — Whether the sidebar currently floats over the content (a `SplitView` with `SidebarPeek`, either while closed or while suppressed by `SplitView::main_min_width`).
+- `PaneState::is_peeking` `fn is_peeking(&self) -> bool` — Whether the closed sidebar floats over the content (a `SplitView` with `SidebarPeek`).
 - `PaneState::end_peek` `fn end_peek(&mut self)` — Slides a peeking sidebar away (Escape, say). Leaving it with the pointer, or the window losing focus, ends a peek too.
 - `PaneState::peek` `fn peek(&mut self)` — Shows the closed sidebar as a peek, over the content.
 - `PaneState::reset_width` `fn reset_width(&mut self)` — Back to the width it was made with (double-clicking its edge).
@@ -266,7 +228,6 @@ row's `SidebarRow::reorder` or `SidebarRow::reorder_tx`. Rows are taken to share
 - `Reorder::gap` `fn gap(self, points: f32) -> Self` — Points between the rows (the list's gap), so a row steps aside by its height plus this.
 - `Reorder::landing` `fn landing(self, landing: ReorderLanding) -> Self` — Sets how the dragged row's vertical offset chooses its landing slot (default `ReorderLanding::Nearest`).
 - `Reorder::cancel_outside_x` `fn cancel_outside_x(self, max_dx: f32) -> Self` — Cancels the reorder while the pointer is farther than `max_dx` points horizontally from where the press began (`dx.abs() > max_dx`). While outside the margin, `Self::target` returns `None`, neighbouring rows' `Self::shift` returns to `0.0`, and releasing cancels the drop instead of clamping to an end of the list. Negative values clamp to `0.0`. By default there is no horizontal cancel margin.
-- `Reorder::drag_threshold` `fn drag_threshold(self, points: f32) -> Self` — Pointer travel in points before a press on a row becomes a drag (default `4.0`). Negative and non-finite values clamp to `0.0`.
 - `Reorder::dragging` `fn dragging(&self) -> Option<usize>` — The row being dragged, by its index before the drag.
 - `Reorder::target` `fn target(&self) -> Option<usize>` — Where the dragged row would land if dropped now, or `None` when not dragging or while outside `Self::cancel_outside_x`.
 - `Reorder::offset` `fn offset(&self) -> Option<f32>` — The active drag's vertical offset (`dy`) from where the press began, in points, or `None` when idle or still inside the press slop.
@@ -540,8 +501,6 @@ frame inset further down).
 - `SplitView::grip_tab_stop` `fn grip_tab_stop(self, on: bool) -> Self` — Makes the sidebar and inspector resize grips keyboard Tab stops with a visible focus indicator. While focused, plain Left/Right resize by the fine step, Shift+Left/Right by the coarse step (inverting for the trailing pane and RTL so the separator moves in the arrow's direction), Home/Enter/Space reset to the default width, and End jumps to the maximum width. Default `false` (assistive technology still resizes grips via range actions).
 - `SplitView::grip_step` `fn grip_step(self, fine: f32, coarse: f32) -> Self` — Points a focused grip resizes a pane by on plain (`fine`) and Shift-modified (`coarse`) Left/Right arrows, and the step reported for assistive technology (`fine`). Non-finite or non-positive `fine` falls back to `8.0`; non-finite or non-positive `coarse` falls back to `fine`. Default `(8.0, 32.0)`.
 - `SplitView::grip_labels` `fn grip_labels(self, sidebar: impl Into<String>, inspector: impl Into<String>) -> Self` — Accessible names for the sidebar and inspector resize grips, replacing `"Resize sidebar"` and `"Resize inspector"`. Empty or blank strings keep the default for that grip.
-- `SplitView::main_min_width` `fn main_min_width(self, points: f32) -> Self` — Minimum width in points to reserve for the main pane before side panes step aside.
-- `SplitView::key` `fn key(self, key: impl Into<String>) -> Self` — Sets the shell root element's key (default `"shell"`). Give each `SplitView` in the same window its own key when using `Self::main_min_width` so layout measurement and cached container widths scope independently to each instance. Blank strings keep `"shell"`.
 - `SplitView::build` `fn build(self, k: &Kit) -> El`
 
 ### struct TabBreak
@@ -570,13 +529,11 @@ and passed to `TabStrip::drag_state`. One instance can serve a
 strip that moves between layouts; `TabDragState::cancel` drops a gesture in flight.
 
 **TabDragState methods**
-- `TabDragState::set_incoming` `fn set_incoming(&mut self, point: Option<[f32; 2]>)` — A tab dragged from another strip (another window's) is over this one at `point`, in this window's points, or has left it (`None`): the tabs past the slot it would land in step aside on the strip's reorder spring, as they do for a tab dragged within the strip, and close again when it leaves. When drop-onto is enabled on the hovered tab and dwell latches, the gap closes and `Self::incoming_target` reports that tab instead of `Self::incoming_slot`.
-- `TabDragState::incoming_slot` `fn incoming_slot(&self) -> Option<usize>` — Where the incoming tab lands if it's let go now: the slot the strip opened its gap at, from the tabs' own lengths and the strip's scroll, as the strip last built. `None` before the strip built with it, while targeting onto a tab (`Self::incoming_target`), or once it left.
-- `TabDragState::incoming_target` `fn incoming_target(&self) -> Option<usize>` — The tab index an incoming drag targets for drop-onto once hover dwell latches on its middle band. Mutually exclusive with `Self::incoming_slot`: returns `None` while opening a slot gap, before dwell latches, during an in-strip gesture, or once the incoming drag leaves.
+- `TabDragState::set_incoming` `fn set_incoming(&mut self, point: Option<[f32; 2]>)` — A tab dragged from another strip (another window's) is over this one at `point`, in this window's points, or has left it (`None`): the tabs past the slot it would land in step aside on the strip's reorder spring, as they do for a tab dragged within the strip, and close again when it leaves.
+- `TabDragState::incoming_slot` `fn incoming_slot(&self) -> Option<usize>` — Where the incoming tab lands if it's let go now: the slot the strip opened its gap at, from the tabs' own lengths and the strip's scroll, as the strip last built. `None` before the strip built with it, or once it left.
 - `TabDragState::phase` `fn phase(&self) -> TabDragPhase` — Where a single-tab gesture stands.
 - `TabDragState::group_phase` `fn group_phase(&self) -> TabGroupDragPhase` — Where a tab-group gesture stands.
 - `TabDragState::dragging` `fn dragging(&self) -> Option<usize>` — The tab lifted by a single-tab drag (reordering or torn out), by its index.
-- `TabDragState::drop_onto_target` `fn drop_onto_target(&self) -> Option<usize>` — The tab targeted for drop-onto during an active in-strip tab drag once hover dwell latches on its middle band, by its index.
 - `TabDragState::dragging_group` `fn dragging_group(&self) -> Option<&str>` — The group lifted by a group drag (reordering or torn out), by its id.
 - `TabDragState::torn_out` `fn torn_out(&self) -> bool` — Whether a tab or group is torn out of the strip.
 - `TabDragState::torn_out_group` `fn torn_out_group(&self) -> Option<&str>` — The id of the group currently torn out of the strip, if any.
@@ -587,21 +544,6 @@ strip that moves between layouts; `TabDragState::cancel` drops a gesture in flig
 - `TabDragState::new` `fn new() -> Self`
 
 **Implements:** `Clone`, `Debug`, `Default`, `PartialEq`
-
-### struct TabDropOnto
-`rune_kit::TabDropOnto`
-```rust
-pub struct TabDropOnto {
-    pub id: String,
-    pub index: usize,
-    pub target_id: String,
-    pub target_index: usize,
-}
-```
-A drop that landed tab `id` onto another tab `target_id`
-(`TabStrip::on_drop_onto`).
-
-**Implements:** `Clone`, `Debug`, `Eq`, `PartialEq`
 
 ### struct TabGroup
 `rune_kit::shell::TabGroup`
@@ -651,9 +593,8 @@ pub struct TabGroupTearMove {
 }
 ```
 The pointer moving a torn-out tab group, or bringing it back to the strip (`torn` false),
-while the button is still down (`TabStrip::on_group_tear_move`):
-the app can open the group's window now and move it with the pointer, handing off with
-`TabDragState::hand_off`.
+while the button is still down (`TabStrip::on_group_tear_move`): the app can open the
+group's window now and move it with the pointer, handing off with `TabDragState::hand_off`.
 
 **Implements:** `Clone`, `Debug`, `PartialEq`
 
@@ -669,8 +610,8 @@ pub struct TabGroupTearOut {
     pub screen_point: Option<(i32, i32)>,  // The same point on the desktop in physical pixels (`Drag::screen_point`), for placing the new window under the pointer. `None` headless.
 }
 ```
-A tab group dragged off the strip and released (`TabStrip::on_group_tear_out`):
-the app opens the group in a window of its own.
+A tab group dragged off the strip and released (`TabStrip::on_group_tear_out`): the app
+opens the group in a window of its own.
 
 **Implements:** `Clone`, `Debug`, `PartialEq`
 
@@ -681,7 +622,7 @@ pub struct TabItem<'a, S: 'static> {
     /* private fields */
 }
 ```
-One tab: `TabItem::new(id, title).avatar(..).status(..)`
+One tab: `TabItem::new(id, title).avatar(..).status(..)`.
 
 **TabItem methods**
 - `TabItem::new` `fn new(id: impl Into<Cow<'a, str>>, title: impl Into<Cow<'a, str>>) -> Self`
@@ -698,8 +639,7 @@ One tab: `TabItem::new(id, title).avatar(..).status(..)`
 - `TabItem::editor` `fn editor(self, field: El) -> Self` — A field in place of the title while renaming in place. The tab doesn't drag meanwhile.
 - `TabItem::window_drag` `fn window_drag(self, enabled: bool) -> Self` — Lets dragging this tab move the window and double-clicking it trigger the titlebar's double-click action (for example when it is the only tab in a custom titlebar). When `true` and not inline-editing via `Self::editor`, the slot attaches `El::window_drag` and omits its press, double-click and tab-drag handlers while keeping its close button, middle-click close, hover, keyboard focus and `Self::decorate` context menus working. Default `false`.
 - `TabItem::drag_out` `fn drag_out(self, enabled: bool) -> Self` — Omits the strip's built-in `on_drag` handler on this tab so `Self::decorate` can attach an OS `El::drag_out` gesture (with `on_drag_start`, `on_drag_end`, and `drag_threshold`) for cross-window tear-off and drop-based reorder via `TabDragState::set_incoming` and `TabDragState::incoming_slot`.
-- `TabItem::allow_drop_onto` `fn allow_drop_onto(self, allow: bool) -> Self` — Per-tab override for `TabStrip::allow_drop_onto`. Pass `false` to opt an already-split or pinned tab out of drop-onto targeting, or `true` to opt a single tab in when strip-level drop-onto is disabled.
-- `TabItem::decorate` `fn decorate(self, f: impl FnOnce(El, TabDensity) -> El + 'a) -> Self` — Wraps the built tab: a context menu handler, a hover card's anchor, or a pane chip with `.on_drag(...).claims_drag_axis(vertical).touch_drag_axis(vertical)`.
+- `TabItem::decorate` `fn decorate(self, f: impl FnOnce(El, TabDensity) -> El + 'a) -> Self` — Wraps the built tab: a context menu handler, a hover card's anchor.
 
 ### struct TabReorder
 `rune_kit::shell::TabReorder`
@@ -724,8 +664,8 @@ pub struct TabSlot<'a> {
     pub keep: bool,  // Built wherever the strip has scrolled: its menu is open, or it's being renamed.
 }
 ```
-What a strip knows of a tab it may not build (`TabStrip::lazy_tabs`):
-its id, and what sets its length along the strip and keeps it built.
+What a strip knows of a tab it may not build (`TabStrip::lazy_tabs`): its id, and what
+sets its length along the strip and keeps it built.
 
 **Implements:** `Clone`, `Debug`
 
@@ -753,11 +693,6 @@ press on a close button select nothing. Dragging 4 points along
 the strip reorders, Escape puts the tab back, and with `Self::tear_out` dragging it off
 the strip tears it out. A middle click closes a tab.
 
-Draggable tab slots claim drags along the strip axis (`El::claims_drag_axis(!vertical)` with
-the strip's `Self::drag_threshold`), so a decorated child chip declaring
-`.claims_drag_axis(vertical).touch_drag_axis(vertical)` keeps across-strip drags and hands off
-along-strip drags to tab reorder.
-
 `Self::breaks` puts what is not a tab between the tabs (a group's header, a divider), and a
 drag stays between two of them.
 
@@ -768,13 +703,10 @@ drag stays between two of them.
 - `TabStrip::breaks` `fn breaks(self, breaks: impl IntoIterator<Item = TabBreak>) -> Self` — What stands between the tabs and is not one (`TabBreak`): each break before the tab it names, several before one tab in the order given. A break has the strip's gap on each side a tab or another break stands on, and takes no part in the tabs' keys or count. The tabs between two breaks reorder only among themselves: a drag stops at a break. A horizontal tab right after a break has no separator before it.
 - `TabStrip::groups` `fn groups(self, groups: impl IntoIterator<Item = TabGroup>) -> Self` — Named groups of contiguous tabs (`TabGroup`): each group places a draggable header chip before its tabs. Dragging a group header reorders the entire group (header + member tabs, whether expanded or collapsed) across ungrouped tabs and other groups without splitting any group (`Self::on_group_reorder`), and with `Self::tear_out` dragging past the detach threshold tears out the whole group (`Self::on_group_tear_out`, `Self::on_group_tear_move`). Single-tab reorders stay confined within their group (or outside groups).
 - `TabStrip::row_height` `fn row_height(self, points: f32) -> Self` — A tab's height (default 28).
-- `TabStrip::drag_threshold` `fn drag_threshold(self, points: f32) -> Self` — Pointer travel (points) before a tab or group drag starts (default `4.0`), also forwarded as `El::click_slop` on tabs and group headers and `El::drag_threshold` for orthogonal child-chip drag handoff. Negative and non-finite values clamp to `0.0`.
 - `TabStrip::drag_state` `fn drag_state(self, state: &TabDragState, access: impl Fn(&'s mut S) -> &'s mut TabDragState + 'static) -> Self` — The strip's gestures, kept in the app's state; `access` finds them there. Without it the tabs select and close but don't drag, and closing doesn't lock their width.
-- `TabStrip::on_drop_onto` `fn on_drop_onto(self, f: impl Fn(&mut S, TabDropOnto) + 'static) -> Self` — Fires when a dragged tab is released onto another drop-onto-eligible tab's middle band after dwell latches, instead of `Self::on_reorder`.
 - `TabStrip::active` `fn active(self, active_id: Option<&'a str>) -> Self` — The selected tab, by id.
 - `TabStrip::viewport_width` `fn viewport_width(self, width: Option<f32>) -> Self` — The points a horizontal strip has, trailing action included: `cx.layout_size(key)`'s width (the strip's root grows into the space it's given). It sets the tabs' shared width and density; without it they take their widest.
 - `TabStrip::overflow` `fn overflow(self, policy: TabOverflow) -> Self` — The overflow policy (default `TabOverflow::HORIZONTAL_DEFAULT` or `TabOverflow::VERTICAL_DEFAULT`).
-- `TabStrip::intrinsic_widths` `fn intrinsic_widths(self, enabled: bool) -> Self` — Sizes unpinned horizontal `TabOverflow::ShrinkThenScroll` tabs to their intrinsic title width (clamped to `[min_width, max_width]`), shrinking proportionally by excess above `min_width` before scrolling (default `false`, equal-width shares).
 - `TabStrip::title_floor` `fn title_floor(self, points: Option<f32>) -> Self` — Narrowest horizontal tab at large text in points at text scale 1 (default `Some(TabOverflow::TITLE_FLOOR)`). `None` disables the floor.
 - `TabStrip::overflow_chevrons` `fn overflow_chevrons(self, on: bool) -> Self` — Whether a horizontal strip overlays `ScrollOverflow` paging chevrons when overflowing (default `true`).
 - `TabStrip::scroll_x_wheel` `fn scroll_x_wheel(self, enabled: bool) -> Self` — Whether an unconsumed plain vertical mouse wheel scrolls an overflowing horizontal strip sideways (default `true`; ignored on vertical strips). Pass `false` to opt out and let plain vertical wheels pass through to enclosing vertical scrollers (see `El::scroll_x_wheel`).
@@ -784,8 +716,6 @@ drag stays between two of them.
 - `TabStrip::gap` `fn gap(self, points: f32) -> Self` — Points between tabs (default 6 horizontal, 3 vertical).
 - `TabStrip::select_on_drag_start` `fn select_on_drag_start(self, on: bool) -> Self` — Whether a press selects the tab as the button goes down, so a drag selects it too (default true, as tab-nav.tsx's onMouseDown does in either orientation), or the release does and a drag leaves the selection (for touch, where a long press opens a menu).
 - `TabStrip::tear_out` `fn tear_out(self, spec: Option<TearOutSpec>) -> Self` — Lets a drag across the strip tear a tab out (`Self::on_tear_out`). Off by default, and never for the only tab unless `TearOutSpec::lone`.
-- `TabStrip::allow_drop_onto` `fn allow_drop_onto(self, allow: bool) -> Self` — Opts the strip into dropping a dragged or incoming tab onto another tab's middle 50% band (default `false`). Override per tab with `TabItem::allow_drop_onto`.
-- `TabStrip::drop_onto_dwell` `fn drop_onto_dwell(self, dwell: Duration) -> Self` — Hover dwell duration before hovering an eligible tab's middle 50% band latches as a drop-onto target (default `300ms`; pass `Duration::ZERO` to latch immediately). Shared by in-strip drags and `TabDragState::set_incoming`.
 - `TabStrip::matched_prefix` `fn matched_prefix(self, prefix: Option<&'a str>) -> Self` — Gives each tab `El::matched("rune_kit---{id}")`, so a tab flies between strips when the layout swaps one for another.
 - `TabStrip::reorder_spring` `fn reorder_spring(self, spring: Spring) -> Self` — The spring tabs step aside on during a drag (default `SNAP`, 0.25 s). Drops, tabs opening and closing, and widths changing reflow on `REFLOW`.
 - `TabStrip::trailing_action` `fn trailing_action(self, action: El) -> Self` — An element right after the last horizontal tab (the new-tab button), outside the scrolling, with the space past it left bare.
@@ -804,13 +734,12 @@ drag stays between two of them.
 - `TabStrip::on_double_click` `fn on_double_click(self, f: impl Fn(&mut S, &str, &mut Tx) + 'static) -> Self`
 - `TabStrip::on_hover` `fn on_hover(self, f: impl Fn(&mut S, &str, bool, &mut Tx) + 'static) -> Self` — The pointer entering (`true`) and leaving a tab. The strip draws its hover by hover groups, so a handler that changes nothing the view draws says `tx.live_only()`, and the hover runs no view; without a handler it never does.
 - `TabStrip::on_reorder` `fn on_reorder(self, f: impl Fn(&mut S, TabReorder, &mut Tx) + 'static) -> Self`
-- `TabStrip::on_drop_onto_tx` `fn on_drop_onto_tx(self, f: impl Fn(&mut S, TabDropOnto, &mut Tx) + 'static) -> Self` — Like `Self::on_drop_onto`, passing `Tx` so the handler can control motion or side effects in the same transaction.
 - `TabStrip::on_tear_out` `fn on_tear_out(self, f: impl Fn(&mut S, TabTearOut, &mut Tx) + 'static) -> Self`
-- `TabStrip::on_tear_move` `fn on_tear_move(self, f: impl Fn(&mut S, TabTearMove, &mut Tx) + 'static) -> Self` — Each move of a torn-out tab, and its return to the strip, while the button is still down.
+- `TabStrip::on_tear_move` `fn on_tear_move(self, f: impl Fn(&mut S, TabTearMove, &mut Tx) + 'static) -> Self` — Each move of a torn-out tab, and its return to the strip, while the button is down.
 - `TabStrip::on_group_press` `fn on_group_press(self, f: impl Fn(&mut S, &str, &mut Tx) + 'static) -> Self` — A click (without dragging) on a `TabGroup`'s header chip — for example, to toggle `TabGroup::collapsed`.
 - `TabStrip::on_group_reorder` `fn on_group_reorder(self, f: impl Fn(&mut S, TabGroupReorder, &mut Tx) + 'static) -> Self` — A drop that moved a `TabGroup` to a new position in the strip.
 - `TabStrip::on_group_tear_out` `fn on_group_tear_out(self, f: impl Fn(&mut S, TabGroupTearOut, &mut Tx) + 'static) -> Self` — A `TabGroup` dragged past the tear-out threshold and released.
-- `TabStrip::on_group_tear_move` `fn on_group_tear_move(self, f: impl Fn(&mut S, TabGroupTearMove, &mut Tx) + 'static) -> Self` — Each move of a torn-out `TabGroup`, and its return to the strip, while the button is still down.
+- `TabStrip::on_group_tear_move` `fn on_group_tear_move(self, f: impl Fn(&mut S, TabGroupTearMove, &mut Tx) + 'static) -> Self` — Each move of a torn-out `TabGroup`, and its return to the strip, while the button is down.
 - `TabStrip::build` `fn build(self, k: &Kit) -> El` — The strip. A torn-out tab stays inside the strip's clip; `Self::build_layered` lifts it out.
 - `TabStrip::build_layered` `fn build_layered(self, k: &Kit, layer: &mut Vec<El>) -> El` — The strip, with a torn-out tab floating over the window in `layer`, which the view mounts at its root with `crate::root` as it does popovers and menus.
 
@@ -856,11 +785,10 @@ pub struct TabWords {
     pub attention: &'static str,
     pub unread: &'static str,
     pub failed: &'static str,
-    pub saved: &'static str,
 }
 ```
-A tab strip's words for assistive technology (`TabStrip::words`):
-the close button's name and each status a tab's mark shows, said after the tab's title.
+A tab strip's words for assistive technology (`TabStrip::words`): the close button's name
+and each status a tab's mark shows, said after the tab's title.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Default`, `TrivialClone`
 
@@ -886,26 +814,19 @@ pub struct Toolbar {
 }
 ```
 A toolbar: `Toolbar::new().leading(..).title("..").trailing(..).build(&kit)`. The band is a
-window drag region (buttons in it keep their presses).
+window drag region (buttons in it keep their presses) and its centre slot sits in the
+middle of the band whatever the sides hold.
 
-When `Toolbar::title` or `Toolbar::center` is set, the centre slot stays geometrically
-centred across the band whenever room allows, shifts gently into open space when one side is
-wider, and shrinks cleanly between the leading and trailing groups instead of overlapping
-controls or pushing them off the band. Use `Toolbar::label` to set the toolbar landmark's
-accessible name when providing a custom centre element (or overriding `Toolbar::title`).
-
-Without a centre slot, when the sides don't fit, a long leading title truncates down to 96
-points (scaled by `Kit::text_scale`) and keeps that much; past it the trailing slot gives
-way: items in it that shrink do, and the rest clip at the leading slot's end under a linear
-fade.
+When the sides don't fit, a long leading title truncates down to 96 points (scaled by
+`Kit::text_scale`) and keeps that much; past it the trailing slot gives way: items in it
+that shrink do, and the rest clip at the leading slot's end under a linear fade.
 
 **Toolbar methods**
 - `Toolbar::new` `fn new() -> Toolbar`
 - `Toolbar::leading` `fn leading(self, e: El) -> Self`
 - `Toolbar::trailing` `fn trailing(self, e: El) -> Self`
-- `Toolbar::center` `fn center(self, e: El) -> Self` — The centre slot, placed in the flexible space between the leading and trailing groups: centred geometrically across the band whenever room allows, then shrinking cleanly instead of overlapping side controls or pushing them off the band. Replaces a `Toolbar::title`.
-- `Toolbar::title` `fn title(self, t: impl Into<String>) -> Self` — A centred title in the kit's medium UI type that clears the leading and trailing groups and truncates when squeezed. Also supplies the toolbar's accessible name unless `Toolbar::label` is set. Replaces a `Toolbar::center`.
-- `Toolbar::label` `fn label(self, label: impl Into<String>) -> Self` — Sets the accessible name on the toolbar landmark (`role("toolbar")`).
+- `Toolbar::center` `fn center(self, e: El) -> Self` — The centre slot. Replaces a `Toolbar::title`.
+- `Toolbar::title` `fn title(self, t: impl Into<String>) -> Self` — A centred title in the kit's medium UI type.
 - `Toolbar::material` `fn material(self, m: SystemMaterial) -> Self` — Backs the band with a system material (macOS blurs what's behind a transparent window). Elsewhere, and headless, the kit's base background draws instead.
 - `Toolbar::build` `fn build(self, k: &Kit) -> El`
 
@@ -1089,7 +1010,6 @@ pub enum TabItemStatus {
     Attention,  // Waiting on the user: a warning dot.
     Unread,  // Something new: an accent dot.
     Failed,  // Something new that failed: a danger dot.
-    Saved,  // Recently saved: a success check in the close slot.
 }
 ```
 A tab's status mark, in the slot its close button takes under the pointer.

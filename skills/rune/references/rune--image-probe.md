@@ -10,42 +10,13 @@ pub struct RasterInfo {
     pub upright_size: Option<[u32; 2]>,  // Upright display pixel dimensions `[width, height]` after orientation transforms (including swapped axes for quarter-turn EXIF or AVIF `irot` rotations), or `None` when orientation cannot be determined from bounded headers alone.
 }
 ```
-Bounded raster header metadata returned by `probe_raster` and `probe_raster_with_format`
-without decoding pixels or allocating mipmaps.
+Bounded raster header metadata returned by `probe_raster` without decoding pixels or
+allocating mipmaps.
 
 `encoded_size` is the declared `[width, height]` stored in the image header before orientation
 transforms. `upright_size` is the `[width, height]` Rune's decoder will produce after applying
 orientation metadata when Rune can determine orientation from bounded headers alone, or `None`
 when orientation is container-dependent or cannot be determined without full decoding.
-
-**Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
-
-### enum RasterFormat
-`rune::RasterFormat`
-```rust
-pub enum RasterFormat {
-    Png,  // PNG container, including animated PNG (APNG).
-    Jpeg,  // JPEG image stream.
-    Gif,  // GIF (`GIF87a` or `GIF89a`), still or animated.
-    Webp,  // WebP RIFF container (`VP8 `, `VP8L`, or `VP8X`), still or animated.
-    Bmp,  // Windows or OS/2 BMP bitmap.
-    Ico,  // Windows icon (ICO) or cursor (CUR) container.
-    Avif,  // AVIF ISO-BMFF container (still `avif` or image sequence `avis`).
-    Jxl,  // JPEG XL bare codestream or ISO-BMFF container.
-    Exr,  // OpenEXR image container.
-    Ktx2,  // KTX2 block-compressed texture container.
-}
-```
-Raster container format family detected from bounded headers by `probe_raster_with_format`.
-
-Variants represent outer container families recognized by Rune's bounded header probe rather
-than codec or animation sub-variants: APNG reports `RasterFormat::Png`, animated WebP
-reports `RasterFormat::Webp`, Windows cursor (`CUR`) containers report `RasterFormat::Ico`,
-and AVIF image sequences (`avis`) report `RasterFormat::Avif`.
-
-Format detection comes from the same bounded header check as `probe_raster` and does **not**
-decode or validate the full pixel payload. Marked `#`non_exhaustive`` so new raster container
-families can be added in future releases without breaking callers.
 
 **Implements:** `Clone`, `Copy`, `Debug`, `Eq`, `Hash`, `PartialEq`, `TrivialClone`
 
@@ -59,12 +30,9 @@ allocating mipmaps, or inserting into any `ImageCache`.
 
 Validates encoded dimensions against the source limits in `limits` (`max_source_side`,
 `max_source_pixels`, and `max_source_alloc`, each inheriting the corresponding output limit
-when unset, except that setting `max_source_pixels` without tightening `max_alloc` or setting
-`max_source_alloc` lifts the default 256 MiB allocation cap to match streaming and DCT-scaled
-decoders). Supports PNG (including APNG), JPEG, WebP, GIF, BMP, ICO/CUR, AVIF, JPEG XL,
-OpenEXR, and KTX2; returns an error for malformed, truncated, oversized, zero-sized, or
-unsupported headers (including SVG). Use `probe_raster_with_format` when you also need the
-detected `RasterFormat`.
+when unset). Supports PNG (including APNG), JPEG, WebP, GIF, BMP, ICO/CUR, AVIF, JPEG XL, and OpenEXR;
+returns an error for malformed, truncated, oversized, zero-sized, or unsupported headers
+(including SVG).
 
 Success validates only bounded container and codec headers and does not decode or verify the
 pixel payload.
@@ -83,42 +51,4 @@ png.extend_from_slice(&[8, 6, 0, 0, 0]);
 let info = probe_raster(&png, ImageLimits::new()).unwrap();
 assert_eq!(info, RasterInfo { encoded_size: [320, 180], upright_size: Some([320, 180]) });
 ```
-
-### fn probe_raster_with_format
-`rune::probe_raster_with_format`
-```rust
-fn probe_raster_with_format(bytes: &[u8], limits: ImageLimits) -> Result<(RasterInfo, RasterFormat), ImageError>
-```
-Probes bounded raster header metadata and container format from `bytes` under `limits` without
-decoding pixels, allocating mipmaps, or inserting into any `ImageCache`.
-
-Enforces the exact same header validation and source limits as `probe_raster`
-(`max_source_side`, `max_source_pixels`, and `max_source_alloc`, each inheriting the
-corresponding output limit when unset, except that setting `max_source_pixels` without
-tightening `max_alloc` or setting `max_source_alloc` lifts the default 256 MiB allocation cap
-to match streaming and DCT-scaled decoders) and returns the same `ImageError` on malformed,
-truncated, oversized, zero-sized, or unsupported inputs (including SVG). Supports PNG
-(including APNG as `RasterFormat::Png`), JPEG, WebP (including animated WebP as
-`RasterFormat::Webp`), GIF, BMP, ICO/CUR (as `RasterFormat::Ico`), AVIF (stills and `avis`
-sequences as `RasterFormat::Avif`), JPEG XL, OpenEXR, and KTX2.
-
-Format detection comes from the bounded header check and does **not** decode or validate the
-full pixel payload.
-
-# Example
-```rust
-use rune_image::{ImageLimits, RasterFormat, RasterInfo, probe_raster_with_format};
-
-let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
-png.extend_from_slice(&13u32.to_be_bytes());
-png.extend_from_slice(b"IHDR");
-png.extend_from_slice(&320u32.to_be_bytes());
-png.extend_from_slice(&180u32.to_be_bytes());
-png.extend_from_slice(&[8, 6, 0, 0, 0]);
-
-let (info, format) = probe_raster_with_format(&png, ImageLimits::new()).unwrap();
-assert_eq!(info, RasterInfo { encoded_size: [320, 180], upright_size: Some([320, 180]) });
-assert_eq!(format, RasterFormat::Png);
-```
-…(cut; full text: the item's doc comment in the Rune checkout)
 

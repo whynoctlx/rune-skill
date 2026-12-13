@@ -33,7 +33,7 @@ state belongs to the supplied ComboboxState. Only mounted rows are laid out/shap
 - `Combobox::option_trailing` `fn option_trailing(self, render: impl Fn(&ComboboxOption, bool) -> Option<El> + 'static) -> Self` — Lazy trailing element (badge, preview, or code hint) placed before each mounted row's selection checkmark (`(&ComboboxOption, selected)`).
 - `Combobox::show_check` `fn show_check(self, show: bool) -> Self` — Whether each row shows the default trailing selection checkmark column (default `true`).
 - `Combobox::footer` `fn footer(self, footer: El) -> Self` — Optional status or warning footer pinned below a hairline divider beneath the scrolling result list inside the open popover.
-- `Combobox::width` `fn width(self, width: f32) -> Self` — The popover and default trigger width in points (default 280, or full parent width when `Kit::fill_fields` is `true`); a custom trigger keeps its own.
+- `Combobox::width` `fn width(self, width: f32) -> Self` — The popover's width, 280 by default; a custom trigger keeps its own.
 - `Combobox::fill` `fn fill(self) -> Self` — Makes the trigger anchor (and default field trigger) fill its parent's width instead of using `Self::width` (taking precedence regardless of call order), shrinking inside a horizontal row beside a label (matching `Select::fill`).
 - `Combobox::max_height` `fn max_height(self, height: f32) -> Self` — The tallest the result list grows, 192 by default. A window with less room below (or above) the trigger shortens it further, and it scrolls.
 - `Combobox::placement` `fn placement(self, placement: Placement) -> Self`
@@ -156,9 +156,8 @@ A dropdown menu: `Menu::new("file").trigger(button).item(..).open(s.open).build(
 - `Menu::boundary` `fn boundary(self, key: impl Into<String>) -> Self` — Keeps the open menu inside the element keyed `key` (intersected with the window) when it flips, aligns, clamps, and fits (`El::anchored_in`) — for example the safe area left free by system bars and an on-screen keyboard. Submenus are unchanged.
 - `Menu::on_close` `fn on_close<S: 'static>(self, f: impl Fn(&mut S) + 'static) -> Self` — Presses outside and Escape close the menu. While open it holds keyboard focus.
 - `Menu::on_close_tx` `fn on_close_tx<S: 'static>(self, f: impl Fn(&mut S, &mut Tx) + 'static) -> Self` — Like `Self::on_close`, also passing the transaction `Tx` so the close handler can resolve a pop-up menu (`Tx::resolve_popup_menu`) or move focus in the same commit.
-- `Menu::modal` `fn modal(self, modal: bool) -> Self` — Controls whether the open menu mounts as a modal focus trap (`true`, the default) or a non-modal dismissible overlay (`false`, matching `crate::headless::Popover::modal` and `Menubar`).
 - `Menu::modal_secondary_repost` `fn modal_secondary_repost(self, repost: bool) -> Self` — Override whether a secondary press (right-click) outside this open menu reposts to what lies beneath once the menu closes (`El::modal_secondary_repost`).
-- `Menu::modal_wheel_outside` `fn modal_wheel_outside(self, enabled: bool) -> Self` — Dismisses the menu on a non-momentum wheel event outside its surface (and open submenus) and forwards that wheel to what lies beneath (`El::modal_wheel_outside` when modal, or `El::wheel_dismiss_below` on the scrim when `Self::modal` is `false`).
+- `Menu::modal_wheel_outside` `fn modal_wheel_outside(self, enabled: bool) -> Self` — Dismisses the menu on a non-momentum wheel event outside its surface (and open submenus) and forwards that wheel to what lies beneath (`El::modal_wheel_outside`).
 - `Menu::show_access_keys` `fn show_access_keys(self, show: bool) -> Self` — Overrides whether items with `MenuItem::access_key` draw underlined mnemonic cues. When unset (the default), follows the window's keyboard-cue state (active while Alt is held, after Alt / F10 / `Alt+<key>` activation, or under Windows' `SPI_GETKEYBOARDCUES`). Propagates to open submenus.
 - `Menu::focus_return` `fn focus_return(self, key: impl Into<String>) -> Self` — Element key to receive focus when the open menu closes (`El::focus_return`).
 - `Menu::build_trigger` `fn build_trigger(self, _k: &Kit) -> El` — Builds only the keyed trigger anchor (`{key}-trigger`) without mounting the menu surface or any open submenus, for pairing with `Self::build_overlay` using the same `key` when the trigger sits inside a clipped or `rune::memo` subtree and overlays mount at the window root (matching `crate::Combobox::build_trigger`).
@@ -447,7 +446,7 @@ Use `Select::options` with `SelectOption` when labels can repeat or values have 
 - `Select::surface_fill` `fn surface_fill(self, fill: Color) -> Self` — Replaces the popup's surface fill colour (for example a translucent tint over `Self::backdrop_blur`), overriding the theme fill and `Kit::metrics.popup_backdrop`.
 - `Select::state` `fn state(self, s: State) -> Self`
 - `Select::disabled` `fn disabled(self, d: bool) -> Self`
-- `Select::width` `fn width(self, w: f32) -> Self` — The field trigger's width in points (default 280, or full parent width when `Kit::fill_fields` is `true`). Ignored when `Self::fill` is set or when the appearance is `SelectAppearance::Inline`.
+- `Select::width` `fn width(self, w: f32) -> Self` — The field trigger's width in points (default 280). Ignored when `Self::fill` is set or when the appearance is `SelectAppearance::Inline`.
 - `Select::fill` `fn fill(self) -> Self` — The `SelectAppearance::Field` trigger fills its parent's width instead of using `Self::width` (taking precedence regardless of call order), shrinking inside a horizontal row beside a label. Has no effect on `SelectAppearance::Inline`.
 - `Select::current` `fn current(self, c: Option<&str>) -> Self` — The currently chosen option (its display label for `Self::new`/`Self::grouped`, or its `SelectOption::id` for `Self::options`).
 - `Select::current_label` `fn current_label(self, label: Option<impl Into<String>>) -> Self` — Explicit display label shown on the trigger (and exposed as its accessibility value) instead of looking up `Self::current` inside `options`.
@@ -548,7 +547,7 @@ pub struct Toast {
 - `Toast::progress_color` `fn progress_color(self, color: Color) -> Self` — Overrides the fill colour of the bottom-edge progress / countdown bar (`k.c.border_active` by default).
 - `Toast::progress_height` `fn progress_height(self, height: f32) -> Self` — Overrides the thickness in points of the bottom-edge progress / countdown bar (`3.0` pt by default). Non-finite values are ignored and negative values clamp to `0.0`.
 - `Toast::countdown_fraction` `fn countdown_fraction(timer: ToastTimer, total_secs: f64, now: f64) -> Option<f32>` — Computes the remaining countdown fraction (`0.0..=1.0`) for a `stack::ToastTimer` given its total auto-dismiss duration `total_secs` and current app clock `now` (`Tx::clock`).
-- `Toast::countdown` `fn countdown(self, timer: ToastTimer, total_secs: f64, now: f64) -> Self` — Displays an auto-dismiss countdown bar driven by a `stack::ToastTimer` (from `stack::ToastStack`), its total duration `total_secs`, and the app clock `now`.
+- `Toast::countdown` `fn countdown(self, timer: ToastTimer, total_secs: f64, now: f64) -> Self` — Displays an auto-dismiss countdown bar driven by a `stack::ToastTimer` (from `stack::ToastStack`), its total duration `total_secs`, and the app clock `now`. `stack::ToastTimer::Forever` clears the indicator.
 - `Toast::build` `fn build(self, k: &Kit) -> El`
 
 ### struct ToastRegion

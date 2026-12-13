@@ -15,7 +15,6 @@ accesskit | module | rune::accesskit | re-export of `accesskit` (see that crate'
 Accordion | struct | rune_kit::Accordion | rune_kit--containers.md
 AccordionItem | struct | rune_kit::AccordionItem | rune_kit--containers.md
 Action | trait | rune::Action | rune--input.md
-ActionContract | struct | rune::motion_gate::ActionContract | rune--motion_gate.md
 ActionHandler | struct | rune::ActionHandler | rune--el.md
 ActionScope | enum | rune::ActionScope | rune--input.md
 ActionStep | struct | rune::tooling::preview::ActionStep | rune--preview-manifest.md
@@ -38,7 +37,6 @@ allows_list_mods | function | rune_kit::list_nav::allows_list_mods | rune_kit--h
 alpha_at | function | rune_kit::headless::color_picker::alpha_at | rune_kit--headless-color_picker.md
 alpha_limit | function | rune_kit::headless::color_picker::alpha_limit | rune_kit--headless-color_picker.md
 alpha_percent | function | rune_kit::headless::color_picker::alpha_percent | rune_kit--headless-color_picker.md
-AlphaWitness | struct | rune::motion_gate::AlphaWitness | rune--motion_gate.md
 Anchor | struct | rune::Anchor | rune--el.md
 anchor_placement | function | rune::memo::anchor_placement | rune--memo.md
 anchor_rect | function | rune::anchor_rect | rune--el.md
@@ -46,8 +44,6 @@ anchor_rect | function | rune_kit::popover::anchor_rect | rune_kit--overlays.md
 anchor_rect_in | function | rune::anchor_rect_in | rune--el.md
 anchor_trigger | function | rune_kit::headless::anchor_trigger | rune_kit--headless-overlay.md
 anchored | function | rune_kit::popover::anchored | rune_kit--overlays.md
-AnchorExemption | struct | rune::motion_gate::AnchorExemption | rune--motion_gate.md
-AnchorWitness | struct | rune::motion_gate::AnchorWitness | rune--motion_gate.md
 android_main | macro | rune::android_main | rune--root.md
 Anim | struct | rune::Anim | rune--motion-curve.md
 AnimationControl | struct | rune::AnimationControl | rune--image-animated.md
@@ -75,7 +71,6 @@ AnyPressHandler | struct | rune::AnyPressHandler | rune--el.md
 AnyWindowSpec | struct | rune::AnyWindowSpec | rune--window.md
 App | struct | rune::App | rune--app.md
 app_icon_rgba | function | rune::image::app_icon_rgba | rune--image-app_icon.md
-AppBadge | enum | rune::taskbar::AppBadge | rune--taskbar.md
 AppBadgeError | enum | rune::taskbar::AppBadgeError | rune--taskbar.md
 AppDirs | struct | rune::dirs::AppDirs | rune--core-dirs.md
 AppDragId | struct | rune::AppDragId | rune--app_drag.md
@@ -138,7 +133,6 @@ ArmedPoseLayer | struct | rune::present::ArmedPoseLayer | rune--present-pose.md
 ArmedScrollChrome | struct | rune::present::ArmedScrollChrome | rune--present-pose.md
 ARROW_RIGHT | static | rune_kit::glyphs::ARROW_RIGHT | rune_kit--tokens.md
 as_next_build | function | rune::memo::as_next_build | rune--memo.md
-ask_image_pages | function | rune::handoff::ask_image_pages | rune--handoff.md
 aspect_distance | function | rune_kit::aspect_distance | rune_kit--media_viewer.md
 AspectRatio | struct | rune_kit::AspectRatio | rune_kit--media_viewer.md
 AssetRole | enum | rune::tooling::preview::AssetRole | rune--preview-manifest.md
@@ -197,8 +191,6 @@ BarChart | struct | rune_kit::BarChart | rune_kit--chart.md
 Beat | struct | rune::Beat | rune--motion-sequence.md
 bind_canvas | function | rune_kit::zoom_pan::bind_canvas | rune_kit--headless-zoom_pan.md
 bind_canvas_lens | function | rune_kit::headless::zoom_pan::bind_canvas_lens | rune_kit--headless-zoom_pan.md
-bind_canvas_lens_with_wheel_mode | function | rune_kit::headless::zoom_pan::bind_canvas_lens_with_wheel_mode | rune_kit--headless-zoom_pan.md
-bind_canvas_with_wheel_mode | function | rune_kit::zoom_pan::bind_canvas_with_wheel_mode | rune_kit--headless-zoom_pan.md
 Binding | struct | rune::live::Binding | rune--core-live.md
 Blend | enum | rune::Blend | rune--motion-curve.md
 Blend | enum | rune::render::Blend | rune--core-root.md
@@ -317,7 +309,6 @@ CHANNELS | constant | rune::motion_gate::check::paint::CHANNELS | rune--motion_g
 check | function | rune::motion_gate::check | rune--motion_gate.md
 CHECK | static | rune_kit::glyphs::CHECK | rune_kit--tokens.md
 check_interactive_capabilities | function | rune::tooling::preview::check_interactive_capabilities | rune--preview-mode.md
-check_json | function | rune::motion_gate::check_json | rune--motion_gate.md
 check_no_symlink_dir | function | rune::tooling::preview::fs_safe::check_no_symlink_dir | rune--preview-fs_safe.md
 check_no_symlink_within | function | rune::tooling::preview::fs_safe::check_no_symlink_within | rune--preview-fs_safe.md
 CHECK_SMALL | static | rune_kit::glyphs::CHECK_SMALL | rune_kit--tokens.md
@@ -611,7 +602,6 @@ DEFAULT_GHOST_MIN_OPACITY | constant | rune_kit::DEFAULT_GHOST_MIN_OPACITY | run
 DEFAULT_GHOST_OPACITY | constant | rune_kit::sortable::DEFAULT_GHOST_OPACITY | rune_kit--sortable.md
 DEFAULT_GHOST_SOURCE_OPACITY | constant | rune_kit::sortable::DEFAULT_GHOST_SOURCE_OPACITY | rune_kit--sortable.md
 DEFAULT_GRID_SPACING | constant | rune_kit::DEFAULT_GRID_SPACING | rune_kit--node_graph.md
-DEFAULT_GROUP_SIZE | constant | rune_kit::DEFAULT_GROUP_SIZE | rune_kit--node_graph.md
 DEFAULT_HDR_PEAK_NITS | constant | rune::image::DEFAULT_HDR_PEAK_NITS | rune--image-color_info.md
 DEFAULT_HEADER_WIDTH | constant | rune_kit::DEFAULT_HEADER_WIDTH | rune_kit--timeline.md
 DEFAULT_HISTORY_CAPACITY | constant | rune::present::DEFAULT_HISTORY_CAPACITY | rune--present-types.md
@@ -784,7 +774,6 @@ displays | function | rune::displays | rune--window.md
 DisplaySpan | struct | rune::DisplaySpan | rune--edit-display_map.md
 DisplayTarget | enum | rune::DisplayTarget | rune--overlay.md
 distance_to_edge | function | rune_kit::distance_to_edge | rune_kit--node_graph.md
-distance_to_path | function | rune_kit::distance_to_path | rune_kit--node_graph.md
 distance_to_segment | function | rune_kit::distance_to_segment | rune_kit--node_graph.md
 distance_to_segment_aspect | function | rune_kit::distance_to_segment_aspect | rune_kit--media_viewer.md
 Divider | struct | rune_kit::Divider | rune_kit--containers.md
@@ -836,7 +825,6 @@ DragPayload | struct | rune::DragPayload | rune--app_drag.md
 DragPayloadHandler | struct | rune::DragPayloadHandler | rune--el.md
 DragPreviewHandler | struct | rune::DragPreviewHandler | rune--el.md
 DragValidator | type_alias | rune_kit::DragValidator | rune_kit--timeline.md
-drain_prev_pid_asn | function | rune::handoff::drain_prev_pid_asn | rune--handoff.md
 DRAW_RAMP | constant | rune::shape::DRAW_RAMP | rune--core-shape.md
 Drawing | struct | rune_kit::mermaid::Drawing | rune_kit--mermaid-root.md
 drawing | function | rune_kit::mermaid::drawing | rune_kit--mermaid.md
@@ -865,11 +853,8 @@ DynamicIconLimits | struct | rune::DynamicIconLimits | rune--text-icon.md
 Easing | enum | rune::Easing | rune--motion-easing.md
 Edge | enum | rune::Edge | rune--motion-transition.md
 edge_enabled_index | function | rune_kit::wheel_picker::edge_enabled_index | rune_kit--wheel_picker.md
-edge_label_el_key | function | rune_kit::edge_label_el_key | rune_kit--node_graph.md
 edge_midpoint | function | rune_kit::edge_midpoint | rune_kit--node_graph.md
 edge_path | function | rune_kit::edge_path | rune_kit--node_graph.md
-EdgePortSpec | struct | rune::motion_gate::EdgePortSpec | rune--motion_gate.md
-EdgeRouter | type_alias | rune_kit::EdgeRouter | rune_kit--node_graph.md
 EdgeStyle | enum | rune_kit::EdgeStyle | rune_kit--node_graph.md
 edit_access | function | rune::edit_access | rune--el.md
 edit_access_opt | function | rune::edit_access_opt | rune--el.md
@@ -928,12 +913,10 @@ evaluate_ghost_visibility | function | rune_kit::evaluate_ghost_visibility | run
 EvaluatedScrollChrome | struct | rune::present::EvaluatedScrollChrome | rune--present-pose.md
 Event | enum | rune::pacing::Event | rune--present-pacing.md
 Event | enum | rune_kit::image_zoom::gesture::Event | rune_kit--image_zoom.md
-ExclusiveInkSpec | struct | rune::motion_gate::ExclusiveInkSpec | rune--motion_gate.md
 ExclusiveZone | enum | rune::ExclusiveZone | rune--overlay.md
 exit_deadline | function | rune::exit_deadline | rune--quit.md
 Expand | enum | rune_kit::diff::Expand | rune_kit--diff.md
 EXPAND_STEP | constant | rune_kit::diff::EXPAND_STEP | rune_kit--diff.md
-ExpectedEffect | enum | rune::motion_gate::ExpectedEffect | rune--motion_gate.md
 export_px_to_media | function | rune_kit::export_px_to_media | rune_kit--media_viewer.md
 export_story_bundle | function | rune::tooling::preview::export_story_bundle | rune--tooling.md
 extended_srgb_decode | function | rune::color::extended_srgb_decode | rune--core-color.md
@@ -1030,7 +1013,6 @@ FlexJustify | enum | rune::FlexJustify | rune--runtime.md
 FlexWrap | enum | rune::FlexWrap | rune--runtime.md
 FloatingPlacement | struct | rune_kit::FloatingPlacement | rune_kit--headless-floating.md
 FloatingRect | struct | rune_kit::FloatingRect | rune_kit--headless-floating.md
-FlowchartGeometry | struct | rune_kit::mermaid::FlowchartGeometry | rune_kit--mermaid-style.md
 FnFrameSink | struct | rune::FnFrameSink | rune--tooling.md
 FocusExit | enum | rune::FocusExit | rune--app.md
 FocusRingMetrics | struct | rune_kit::FocusRingMetrics | rune_kit--tokens.md
@@ -1046,7 +1028,6 @@ FoldLabel | enum | rune_kit::FoldLabel | rune_kit--code_editor.md
 FoldMap | struct | rune_kit::FoldMap | rune_kit--code_editor.md
 FoldRange | struct | rune_kit::FoldRange | rune_kit--code_editor.md
 FoldRow | enum | rune_kit::diff::FoldRow | rune_kit--diff.md
-FoldWitness | struct | rune::motion_gate::FoldWitness | rune--motion_gate.md
 follow_lead | function | rune::tok::motion::follow_lead | rune--motion-tokens.md
 follow_trail | function | rune::tok::motion::follow_trail | rune--motion-tokens.md
 font_epoch | function | rune::text::font_epoch | rune--text-measure.md
@@ -1076,7 +1057,6 @@ FrameGpuStats | struct | rune::FrameGpuStats | rune--present-timing.md
 FrameId | struct | rune::FrameId | rune--present-types.md
 FrameIntervalSample | struct | rune::rewind::capture::FrameIntervalSample | rune--rewind.md
 FrameLanded | struct | rune::FrameLanded | rune--window.md
-FrameMeta | struct | rune::motion_gate::FrameMeta | rune--motion_gate.md
 FrameObservation | enum | rune::FrameObservation | rune--present-timing.md
 FrameObserver | type_alias | rune::native_surface::FrameObserver | rune--media-native_surface.md
 FrameObserver | type_alias | rune::present::FrameObserver | rune--present-threaded.md
@@ -1171,8 +1151,6 @@ Grip | enum | rune_kit::Grip | rune_kit--headless-grip.md
 group_header_key | function | rune_kit::sortable::group_header_key | rune_kit--sortable.md
 group_key | function | rune_kit::sortable::group_key | rune_kit--sortable.md
 group_reorder_destination | function | rune_kit::headless::tab_strip::group_reorder_destination | rune_kit--headless-tab_strip.md
-GroupLayout | struct | rune_kit::GroupLayout | rune_kit--node_graph.md
-GroupPadding | struct | rune_kit::GroupPadding | rune_kit--node_graph.md
 GROWTH | constant | rune::GROWTH | rune--core-growth.md
 GrowthSpec | struct | rune::GrowthSpec | rune--el.md
 GrowTrack | struct | rune::growth::GrowTrack | rune--core-growth.md
@@ -1181,7 +1159,6 @@ gutter_width_for_lines | function | rune_kit::code_editor::gutter_width_for_line
 hairline | function | rune::hairline | rune--el.md
 handle_combobox_search_key | function | rune_kit::headless::handle_combobox_search_key | rune_kit--headless-combobox.md
 handle_combobox_search_key_with | function | rune_kit::headless::handle_combobox_search_key_with | rune_kit--headless-combobox.md
-Handoff | struct | rune::handoff::Handoff | rune--handoff.md
 HandoffMeasurement | struct | rune::tooling::preview::HandoffMeasurement | rune--preview-manifest.md
 Handover | struct | rune::motion_gate::Handover | rune--motion_gate.md
 Haptic | enum | rune::Haptic | rune--haptics.md
@@ -1288,7 +1265,6 @@ INDENT | constant | rune_kit::shell::INDENT | rune_kit--shell.md
 indent_selection | function | rune_kit::code_editor::indent_selection | rune_kit--code_editor.md
 IndentStyle | enum | rune_kit::IndentStyle | rune_kit--code_editor.md
 INFO | static | rune_kit::glyphs::INFO | rune_kit--tokens.md
-init | function | rune::handoff::init | rune--handoff.md
 INITIAL_FRAME_RETRY_SECS | constant | rune::popup::INITIAL_FRAME_RETRY_SECS | rune--popup.md
 initial_state | function | rune::tooling::initial_state | rune--tooling.md
 InitialFocus | struct | rune::rewind::capture::viewer::InitialFocus | rune--rewind.md
@@ -1348,7 +1324,6 @@ IOSurfaceRef | struct | rune::native_surface::macos::IOSurfaceRef | re-export of
 is_dotlottie_bytes | function | rune::is_dotlottie_bytes | rune--core-vector.md
 is_glyph | function | rune::compose::is_glyph | rune--compose.md
 is_headless | function | rune::is_headless | rune--tooling.md
-is_inside_install_dir | function | rune::handoff::is_inside_install_dir | rune--core-handoff.md
 is_installed | function | rune_kit::fx::is_installed | rune_kit--fx.md
 is_keyboard_symbol | function | rune::text::is_keyboard_symbol | rune--text-fonts.md
 is_multi_move_noop | function | rune_kit::headless::is_multi_move_noop | rune_kit--headless-sortable.md
@@ -1360,14 +1335,11 @@ is_safe_relative_asset_path | function | rune::tooling::preview::is_safe_relativ
 is_safe_relative_subpath | function | rune::tooling::preview::is_safe_relative_subpath | rune--preview-manifest.md
 is_sidebar_toggle | function | rune_kit::shell::is_sidebar_toggle | rune_kit--shell.md
 is_symlink_or_reparse | function | rune::tooling::preview::fs_safe::is_symlink_or_reparse | rune--preview-fs_safe.md
-is_update_warmed | function | rune::handoff::is_update_warmed | rune--handoff.md
 is_valid_blake3_hex | function | rune::tooling::preview::is_valid_blake3_hex | rune--preview-manifest.md
 is_valid_mime | function | rune::clipboard::is_valid_mime | rune--transfer-clipboard.md
 is_windows_reserved_device_name | function | rune::tooling::preview::is_windows_reserved_device_name | rune--preview-manifest.md
 is_woff2 | function | rune::text::is_woff2 | rune--text-fonts.md
 IslandHandle | struct | rune::IslandHandle | rune--app.md
-IslandMemory | struct | rune::IslandMemory | rune--app.md
-IslandMemorySharing | struct | rune::IslandMemorySharing | rune--app.md
 item_handle_key | function | rune_kit::sortable::item_handle_key | rune_kit--sortable.md
 item_key | function | rune_kit::sortable::item_key | rune_kit--sortable.md
 ItemHandler | type_alias | rune_kit::headless::ItemHandler | rune_kit--headless-root.md
@@ -1574,8 +1546,6 @@ LoginItemStatus | enum | rune::LoginItemStatus | rune--login_item.md
 LogView | struct | rune_kit::LogView | rune_kit--ansi_log.md
 LONG_DISTANCE | constant | rune::growth::caps::LONG_DISTANCE | rune--core-growth.md
 LongPressRecognizer | struct | rune::LongPressRecognizer | rune--runtime.md
-LookUpAnchor | enum | rune::LookUpAnchor | rune--look_up.md
-LookUpRequest | struct | rune::LookUpRequest | rune--look_up.md
 LoopKind | enum | rune::LoopKind | rune--motion-looping.md
 LoopSpec | struct | rune::LoopSpec | rune--motion-looping.md
 Lottie | struct | rune::Lottie | rune--image-lottie.md
@@ -1599,10 +1569,8 @@ LottieUrlPolicy | struct | rune::LottieUrlPolicy | rune--image-lottie.md
 LottieWarning | struct | rune::LottieWarning | rune--core-vector.md
 LottieWarningKind | enum | rune::LottieWarningKind | rune--core-vector.md
 ltr_units | function | rune::text::ltr_units | rune--text-layout.md
-LumaFrame | struct | rune::motion_gate::LumaFrame | rune--motion_gate.md
 MacColorSpace | enum | rune::MacColorSpace | rune--window.md
 MacTabbingMode | enum | rune::MacTabbingMode | rune--window.md
-MacVisualEffectMaterial | enum | rune::MacVisualEffectMaterial | rune--system_material.md
 MacWindowOptions | struct | rune::MacWindowOptions | rune--window.md
 magnify_zoom_factor | function | rune_kit::zoom_pan::magnify_zoom_factor | rune_kit--headless-zoom_pan.md
 MagnifyEvent | struct | rune::MagnifyEvent | rune--input.md
@@ -1633,7 +1601,6 @@ MarkRange | struct | rune::MarkRange | rune--edit-model.md
 marks | function | rune::marks::marks | rune--core-marks.md
 MASK_GROW | constant | rune::growth::caps::MASK_GROW | rune--core-growth.md
 MaskCache | struct | rune::text::mask_cache::MaskCache | rune--text-atlas.md
-MasterDetail | struct | rune_kit::MasterDetail | rune_kit--shell.md
 MatchedHandover | struct | rune::MatchedHandover | rune--runtime.md
 MaterialDraw | struct | rune::MaterialDraw | rune--system_material.md
 MaterialFrame | struct | rune::MaterialFrame | rune--system_material.md
@@ -1937,8 +1904,6 @@ OutsideArea | struct | rune::OutsideArea | rune--overlay.md
 OutsideHoleFrame | enum | rune::OutsideHoleFrame | rune--overlay.md
 over | function | rune::color::over | rune--core-color.md
 over | function | rune_kit::over | rune_kit--root.md
-OverflowKind | enum | rune::OverflowKind | rune--runtime.md
-OverflowWarning | struct | rune::OverflowWarning | rune--runtime.md
 overlay_text | function | rune_kit::overlay_text | rune_kit--overlays.md
 OverlayCapabilities | struct | rune::OverlayCapabilities | rune--overlay.md
 OverlayCreated | struct | rune::OverlayCreated | rune--overlay.md
@@ -2026,7 +1991,6 @@ PatchApplyError | enum | rune::present::PatchApplyError | rune--present-patch.md
 PatchBatch | struct | rune::PatchBatch | rune--present-patch.md
 PatchOp | enum | rune::present::PatchOp | rune--present-patch.md
 Path | struct | rune::Path | rune--core-shape.md
-path_midpoint | function | rune_kit::path_midpoint | rune_kit--node_graph.md
 PathAction | enum | rune::PathAction | rune--open_path.md
 PathBackendChoice | enum | rune::PathBackendChoice | rune--core-shape.md
 PathBudget | struct | rune::PathBudget | rune--core-shape.md
@@ -2170,7 +2134,6 @@ PoseFastPathState | enum | rune::present::PoseFastPathState | rune--present-pose
 PoseFrameInput | struct | rune::present::PoseFrameInput | rune--present-pose.md
 PosePlan | struct | rune::present::PosePlan | rune--present-pose.md
 PoseRejectReason | enum | rune::present::PoseRejectReason | rune--present-pose.md
-PoseSample | struct | rune::motion_gate::PoseSample | rune--motion_gate.md
 PoseSubmit | struct | rune::present::PoseSubmit | rune--present-pose.md
 PoseTelemetry | struct | rune::present::PoseTelemetry | rune--present-pose.md
 positioned_text | function | rune::positioned_text | rune--el.md
@@ -2234,7 +2197,6 @@ PrivacyPolicy | enum | rune::rewind::capture::PrivacyPolicy | rune--rewind.md
 PrivacyReport | struct | rune::rewind::capture::PrivacyReport | rune--rewind.md
 probe_media | function | rune::probe_media | rune--media-video.md
 probe_raster | function | rune::probe_raster | rune--image-probe.md
-probe_raster_with_format | function | rune::probe_raster_with_format | rune--image-probe.md
 process_age | function | rune::process_age | rune--tooling.md
 ProducerFence | struct | rune::native_surface::ProducerFence | rune--media-native_surface.md
 Progress | struct | rune_kit::Progress | rune_kit--feedback.md
@@ -2284,10 +2246,8 @@ RangeSlider | struct | rune_kit::headless::RangeSlider | rune_kit--headless-slid
 RangeSliderChangeHandler | type_alias | rune_kit::headless::RangeSliderChangeHandler | rune_kit--headless-slider.md
 RangeSliderSpec | struct | rune_kit::headless::RangeSliderSpec | rune_kit--headless-slider.md
 raster_rgba_cover | function | rune::raster_rgba_cover | rune--image-cover.md
-RasterFormat | enum | rune::RasterFormat | rune--image-probe.md
 RasterInfo | struct | rune::RasterInfo | rune--image-probe.md
 rasterize | function | rune::motion_gate::check::raster::rasterize | rune--motion_gate.md
-RasterSeamSpec | struct | rune::motion_gate::RasterSeamSpec | rune--motion_gate.md
 ratio_bounds | function | rune_kit::headless::ratio_bounds | rune_kit--headless-split_drag.md
 raw_device | function | rune::render::metal::raw_device | rune--gpu-metal.md
 raw_window_handle | module | rune::raw_window_handle | re-export of `raw_window_handle` (see that crate's docs)
@@ -2298,8 +2258,6 @@ read_header | function | rune::rewind::capture::read_header | rune--rewind.md
 read_string_bounded | function | rune::tooling::preview::fs_safe::read_string_bounded | rune--preview-fs_safe.md
 read_string_with_budget | function | rune::tooling::preview::fs_safe::read_string_with_budget | rune--preview-fs_safe.md
 Reads | struct | rune::Reads | rune--core-tracked.md
-READY_DIR_ENV | constant | rune::handoff::READY_DIR_ENV | rune--core-handoff.md
-ReadyReceipt | struct | rune::handoff::ReadyReceipt | rune--core-handoff.md
 RecognizerOutput | enum | rune::RecognizerOutput | rune--runtime.md
 RECOMMENDED_INTERACTIVE_WARN_BYTES | constant | rune::tooling::preview::RECOMMENDED_INTERACTIVE_WARN_BYTES | rune--preview-manifest.md
 record_fixture_baseline | function | rune::rewind::replay::record_fixture_baseline | rune--rewind.md
@@ -2310,7 +2268,6 @@ RecorderState | enum | rune::RecorderState | rune--media-recorder.md
 RecordFormat | enum | rune::RecordFormat | rune--media-recorder.md
 Recording | struct | rune::Recording | rune--media-recorder.md
 Recording | struct | rune::motion_gate::Recording | rune--motion_gate.md
-RECORDING_VERSION | constant | rune::motion_gate::RECORDING_VERSION | rune--motion_gate.md
 rects_intersect | function | rune_kit::rects_intersect | rune_kit--node_graph.md
 REDUCED_FADE | constant | rune::tok::motion::REDUCED_FADE | rune--motion-tokens.md
 REFLOW | constant | rune::tok::motion::REFLOW | rune--motion-tokens.md
@@ -2329,7 +2286,7 @@ register_lazy_font_with | function | rune::text::register_lazy_font_with | rune-
 register_lazy_pua_fonts | function | rune::text::register_lazy_pua_fonts | rune--text-fonts.md
 RegisterUrlScheme | struct | rune::RegisterUrlScheme | rune--open_url.md
 regular_polygon_path | function | rune::vector::regular_polygon_path | rune--core-vector.md
-RELAUNCH_DROPS | constant | rune::RELAUNCH_DROPS | rune--core-handoff.md
+RELAUNCH_DROPS | constant | rune::RELAUNCH_DROPS | rune--tooling.md
 release_instance | function | rune::release_instance | rune--open_url.md
 reload_slot | function | rune::lazy::reload_slot | rune--lazy.md
 RemoteNotificationCompletion | struct | rune::RemoteNotificationCompletion | rune--app.md
@@ -2387,7 +2344,6 @@ resolve_display_link_target | function | rune::pacing::resolve_display_link_targ
 resolve_drop_target | function | rune_kit::shell::resolve_drop_target | rune_kit--headless-dock.md
 resolve_label | function | rune_kit::headless::color_picker::resolve_label | rune_kit--headless-color_picker.md
 resolve_pointer_target | function | rune_kit::sortable::resolve_pointer_target | rune_kit--sortable.md
-resolve_pointer_target_with_policy | function | rune_kit::sortable::resolve_pointer_target_with_policy | rune_kit--sortable.md
 resolve_reorder_slot | function | rune_kit::headless::tab_strip::resolve_reorder_slot | rune_kit--headless-tab_strip.md
 resolve_sortable_target | function | rune_kit::headless::resolve_sortable_target | rune_kit--headless-sortable.md
 resolve_tree_drop | function | rune_kit::headless::resolve_tree_drop | rune_kit--headless-tree.md
@@ -2413,8 +2369,6 @@ RetainedTargetBinding | struct | rune::RetainedTargetBinding | rune--present-con
 retry_slot | function | rune::lazy::retry_slot | rune--lazy.md
 Reveal | struct | rune::Reveal | rune--motion-transition.md
 reveal_path | function | rune::reveal_path | rune--open_path.md
-RevealGateSpec | struct | rune::motion_gate::RevealGateSpec | rune--motion_gate.md
-RevealPredicate | enum | rune::motion_gate::RevealPredicate | rune--motion_gate.md
 RevealUnit | enum | rune::RevealUnit | rune--el.md
 revision | function | rune::clipboard::revision | rune--clipboard.md
 Rewind | struct | rune::rewind::Rewind | rune--rewind.md
@@ -2466,7 +2420,6 @@ RunLayout | struct | rune::text::RunLayout | rune--text-layout.md
 RunOptions | struct | rune::RunOptions | rune--window.md
 Runtime | struct | rune::Runtime | rune--runtime.md
 runtime_cpu_residency | function | rune::render::residency::runtime_cpu_residency | rune--render-residency.md
-RuntimeMemory | struct | rune::RuntimeMemory | rune--app.md
 S1 | constant | rune::tok::space::S1 | rune--core-tok.md
 S2 | constant | rune::tok::space::S2 | rune--core-tok.md
 S3 | constant | rune::tok::space::S3 | rune--core-tok.md
@@ -2590,9 +2543,6 @@ SelectionCopyJob | struct | rune::SelectionCopyJob | rune--runtime.md
 SelectionCopyProgress | struct | rune::SelectionCopyProgress | rune--runtime.md
 SelectionCopyResult | struct | rune::SelectionCopyResult | rune--runtime.md
 SelectionCopyStep | enum | rune::SelectionCopyStep | rune--runtime.md
-SelectionMenuBuildHandler | struct | rune::SelectionMenuBuildHandler | rune--el.md
-SelectionMenuContext | struct | rune::SelectionMenuContext | rune--popup_menu.md
-SelectionMenuPickHandler | struct | rune::SelectionMenuPickHandler | rune--el.md
 SelectionStyle | struct | rune::SelectionStyle | rune--el.md
 SelectMetrics | struct | rune_kit::SelectMetrics | rune_kit--tokens.md
 SelectOption | struct | rune_kit::SelectOption | rune_kit--headless-select.md
@@ -2601,7 +2551,6 @@ Selector | struct | rune::Selector | rune--core-selector.md
 SelectorInvalidator | struct | rune::SelectorInvalidator | rune--core-selector.md
 SelectPhase | enum | rune_kit::SelectPhase | rune_kit--headless-select.md
 SelectState | struct | rune_kit::SelectState | rune_kit--headless-select.md
-semantic_id_of | function | rune::motion_gate::semantic_id_of | rune--motion_gate.md
 SemanticDelta | struct | rune::rewind::capture::SemanticDelta | rune--rewind.md
 SemanticDivergence | struct | rune::rewind::capture::SemanticDivergence | rune--rewind.md
 SemanticFlags | struct | rune::rewind::capture::SemanticFlags | rune--rewind.md
@@ -2628,7 +2577,6 @@ set_app_badge | function | rune::taskbar::set_app_badge | rune--taskbar.md
 set_app_icon | function | rune::set_app_icon | rune--platform.md
 set_app_icon_choice | function | rune::set_app_icon_choice | rune--platform.md
 set_app_id | function | rune::set_app_id | rune--tooling.md
-set_badge | function | rune::taskbar::set_badge | rune--taskbar.md
 set_codec_numeric | function | rune_kit::headless::number_field::set_codec_numeric | rune_kit--headless-number_field.md
 set_direction | function | rune::labels::set_direction | rune--labels.md
 set_enabled | function | rune::login_item::set_enabled | rune--login_item.md
@@ -2682,7 +2630,6 @@ SharedFileDiffs | type_alias | rune_kit::diff::SharedFileDiffs | rune_kit--diff.
 SharedFx | type_alias | rune_kit::SharedFx | rune_kit--fx.md
 SharedHandleKey | struct | rune::render::SharedHandleKey | rune--render-residency.md
 SharedInlineMathRenderer | type_alias | rune_kit::markdown::SharedInlineMathRenderer | rune_kit--markdown.md
-SharedIslandMemory | struct | rune::SharedIslandMemory | rune--app.md
 SharedSpans | enum | rune::SharedSpans | rune--el.md
 SharedWindowSpec | struct | rune::SharedWindowSpec | rune--window.md
 ShareError | enum | rune::ShareError | rune--share.md
@@ -2738,7 +2685,6 @@ SidebarRow | struct | rune_kit::SidebarRow | rune_kit--shell.md
 SidebarSection | struct | rune_kit::SidebarSection | rune_kit--shell.md
 SidebarToggle | struct | rune_kit::shell::SidebarToggle | rune_kit--shell.md
 signal_event_on_finish | function | rune::render::metal::signal_event_on_finish | rune--gpu-metal.md
-signal_ready | function | rune::handoff::signal_ready | rune--handoff.md
 single_instance | function | rune::single_instance | rune--open_url.md
 SIZES | constant | rune::motion_gate::check::paint::SIZES | rune--motion_gate.md
 Skeleton | struct | rune_kit::Skeleton | rune_kit--feedback.md
@@ -2763,7 +2709,6 @@ SNAP_EXIT | constant | rune::tok::motion::SNAP_EXIT | rune--motion-tokens.md
 snap_minute_step | function | rune_kit::wheel_picker::snap_minute_step | rune_kit--wheel_picker.md
 snap_nearest_index | function | rune_kit::wheel_picker::snap_nearest_index | rune_kit--wheel_picker.md
 snap_point | function | rune_kit::snap_point | rune_kit--node_graph.md
-snap_point_xy | function | rune_kit::snap_point_xy | rune_kit--node_graph.md
 snap_unit | function | rune_kit::headless::color_picker::snap_unit | rune_kit--headless-color_picker.md
 SnapCandidate | struct | rune_kit::SnapCandidate | rune_kit--timeline.md
 SnapConfig | struct | rune_kit::SnapConfig | rune_kit--timeline.md
@@ -2788,7 +2733,6 @@ SortableEvent | enum | rune_kit::headless::SortableEvent | rune_kit--headless-so
 SortableGroup | struct | rune_kit::SortableGroup | rune_kit--sortable.md
 SortableGroupLayout | struct | rune_kit::SortableGroupLayout | rune_kit--sortable.md
 SortableHandle | struct | rune_kit::SortableHandle | rune_kit--sortable.md
-SortableHitPolicy | enum | rune_kit::SortableHitPolicy | rune_kit--sortable.md
 SortableItem | struct | rune_kit::SortableItem | rune_kit--sortable.md
 SortableItemBounds | struct | rune_kit::headless::SortableItemBounds | rune_kit--headless-sortable.md
 SortableItemLayout | struct | rune_kit::SortableItemLayout | rune_kit--sortable.md
@@ -2942,7 +2886,6 @@ StreamEdge | struct | rune::StreamEdge | rune--core-growth.md
 StreamSourceKey | struct | rune_kit::markdown::StreamSourceKey | rune_kit--markdown.md
 StrHandler | type_alias | rune_kit::headless::StrHandler | rune_kit--headless-root.md
 StringEditOutcome | enum | rune_kit::StringEditOutcome | rune_kit--number_pad.md
-strip_pca_compat_layers | function | rune::handoff::strip_pca_compat_layers | rune--core-handoff.md
 strip_script_tags | function | rune::tooling::preview::strip_script_tags | rune--preview-sanitize.md
 StrokeMatch | struct | rune::StrokeMatch | rune--input.md
 StrokeRef | struct | rune::StrokeRef | rune--input.md
@@ -2956,7 +2899,6 @@ suggest | function | rune::spell::suggest | rune--spell-root.md
 supported | function | rune_kit::mermaid::supported | rune_kit--mermaid-root.md
 supported_with | function | rune_kit::mermaid::supported_with | rune_kit--mermaid-root.md
 SURFACE_FLAG_INVERT | constant | rune::native_surface::SURFACE_FLAG_INVERT | rune--media-native_surface.md
-SurfaceConfigSummary | struct | rune::SurfaceConfigSummary | rune--app.md
 SurfaceCounts | struct | rune::SurfaceCounts | rune--present-timing.md
 SurfaceDraw | struct | rune::native_surface::SurfaceDraw | rune--media-native_surface.md
 SurfaceFit | enum | rune::SurfaceFit | rune--image-place.md
@@ -3032,7 +2974,6 @@ TabDragPhase | enum | rune_kit::headless::TabDragPhase | rune_kit--headless-tab_
 TabDragPhase | enum | rune_kit::shell::TabDragPhase | rune_kit--shell.md
 TabDragState | struct | rune_kit::headless::TabDragState | rune_kit--headless-tab_strip.md
 TabDragState | struct | rune_kit::shell::TabDragState | rune_kit--shell.md
-TabDropOnto | struct | rune_kit::TabDropOnto | rune_kit--shell.md
 TabGroup | struct | rune_kit::shell::TabGroup | rune_kit--shell.md
 TabGroupDragMode | enum | rune_kit::shell::TabGroupDragMode | rune_kit--shell.md
 TabGroupDragPhase | enum | rune_kit::shell::TabGroupDragPhase | rune_kit--shell.md
@@ -3376,7 +3317,6 @@ ViewportDiffInput | struct | rune::tooling::preview::ViewportDiffInput | rune--p
 ViewportDiffStats | struct | rune::tooling::preview::ViewportDiffStats | rune--preview-manifest.md
 ViewportInput | struct | rune::tooling::preview::ViewportInput | rune--preview-bundle.md
 ViewportSnapshot | struct | rune_kit::ViewportSnapshot | rune_kit--node_graph.md
-ViewportWitness | struct | rune::motion_gate::ViewportWitness | rune--motion_gate.md
 VirtualDocumentCopyRange | struct | rune::VirtualDocumentCopyRange | rune--runtime.md
 VirtualDocumentEndpoint | struct | rune::VirtualDocumentEndpoint | rune--runtime.md
 VirtualEdgeScrollStatus | struct | rune::VirtualEdgeScrollStatus | rune--runtime.md
@@ -3408,7 +3348,6 @@ Waker | type_alias | rune::Waker | rune--core-root.md
 warm_gpu | function | rune::warm_gpu | rune--render.md
 warm_gpu_cache | function | rune::warm_gpu_cache | rune--render.md
 warm_gpu_with | function | rune::warm_gpu_with | rune--render.md
-warm_image_pages | function | rune::handoff::warm_image_pages | rune--handoff.md
 WARNING | static | rune_kit::glyphs::WARNING | rune_kit--tokens.md
 watch_display_queue | function | rune::watch_display_queue | rune--window.md
 watch_ghost_host | function | rune_kit::watch_ghost_host | rune_kit--sortable.md
@@ -3433,7 +3372,6 @@ WheelDelta | enum | rune::WheelDelta | rune--input.md
 WheelEvent | struct | rune::WheelEvent | rune--input.md
 WheelHandler | struct | rune::WheelHandler | rune--el.md
 WheelIndicatorStyle | struct | rune_kit::WheelIndicatorStyle | rune_kit--wheel_picker.md
-WheelMode | enum | rune_kit::WheelMode | rune_kit--headless-zoom_pan.md
 WheelOption | struct | rune_kit::WheelOption | rune_kit--wheel_picker.md
 WheelPhase | enum | rune_kit::WheelPhase | rune_kit--wheel_picker.md
 WheelPicker | struct | rune_kit::WheelPicker | rune_kit--wheel_picker.md
@@ -3468,8 +3406,7 @@ WipeOrientation | enum | rune_kit::WipeOrientation | rune_kit--media_viewer.md
 with_blend | function | rune::theme::with_blend | rune--core-theme.md
 with_families | function | rune::text::with_families | rune--text-measure.md
 with_fonts | function | rune::text::with_fonts | rune--text-measure.md
-without_relaunch_drops | function | rune::without_relaunch_drops | rune--core-handoff.md
-WitnessSet | struct | rune::motion_gate::WitnessSet | rune--motion_gate.md
+without_relaunch_drops | function | rune::without_relaunch_drops | rune--tooling.md
 Woff2Error | enum | rune::text::Woff2Error | rune--text-fonts.md
 word_diff | function | rune_kit::diff::word_diff | rune_kit--headless-diff.md
 WORD_FADE | constant | rune::edge::WORD_FADE | rune--core-growth.md
