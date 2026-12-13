@@ -1,0 +1,8 @@
+{
+  "name": "rune",
+  "description": "Complete API reference for the Rune Rust UI framework and rune_kit, so agents look Rune up instead of guessing or browsing.",
+  "version": "0.1.0",
+  "author": { "name": "whynoctlx" },
+  "repository": "https://github.com/whynoctlx/rune-skill",
+  "license": "MIT"
+}
